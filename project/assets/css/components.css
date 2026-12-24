@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Nalaa — Komponen UI (Card Glassmorphism, Form, Tombol, Alert)
+   ========================================================================== */
+
+/* Card Glassmorphism */
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+  transition: transform var(--transition-smooth),
+              box-shadow var(--transition-smooth),
+              border-color var(--transition-smooth);
+}
+
+/* Efek Hover pada Card */
+.auth-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow-hover);
+  border-color: rgba(200, 169, 106, 0.45);
+}
+
+/* Aksen garis soft gold halus di bagian atas card */
+.auth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(200, 169, 106, 0.65) 50%,
+    transparent 100%
+  );
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   Form & Input
+   ========================================================================== */
+.form-group {
+  margin-bottom: 11px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--deep-blue);
+  margin-bottom: 4px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 9px 13px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1.5px solid rgba(111, 140, 166, 0.28);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--transition-fast),
+              background-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.form-control::placeholder {
+  color: var(--text-light);
+}
+
+.form-control:hover {
+  border-color: rgba(111, 140, 166, 0.52);
+}
+
+.form-control:focus {
+  background: #ffffff;
+  border-color: var(--dusty-blue);
+  box-shadow: 0 0 0 4px rgba(111, 140, 166, 0.16);
+}
+
+/* State Error Validasi */
+.form-control.is-invalid {
+  border-color: var(--color-error);
+  background: rgba(255, 250, 250, 0.95);
+}
+
+.form-control.is-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(184, 84, 80, 0.14);
+}
+
+.form-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+/* Pembungkus Input Password + Tombol Mata (Show/Hide) */
+.input-password-wrap {
+  position: relative;
+}
+
+.input-password-wrap .form-control {
+  padding-right: 44px;
+}
+
+.btn-toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.btn-toggle-password:hover {
+  color: var(--deep-blue);
+  background-color: rgba(111, 140, 166, 0.12);
+}
+
+/* Checkbox Kustom Ringan */
+input[type="checkbox"] {
+  accent-color: var(--deep-blue);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Tombol (Buttons)
+   ========================================================================== */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  transition: transform var(--transition-fast),
+              box-shadow var(--transition-fast),
+              background-color var(--transition-fast),
+              opacity var(--transition-fast);
+}
+
+.btn-primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--deep-blue) 0%, var(--dusty-blue) 100%);
+  box-shadow: 0 8px 20px rgba(47, 72, 99, 0.22);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--deep-blue-dark) 0%, var(--deep-blue) 100%);
+  box-shadow: 0 10px 24px rgba(47, 72, 99, 0.28);
+  transform: translateY(-1px);
+}
+
+/* Animasi Tombol Saat Ditekan */
+.btn-primary:active,
+.btn.is-pressed {
+  transform: scale(0.97) translateY(1px);
+  box-shadow: 0 4px 10px rgba(47, 72, 99, 0.18);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--soft-gold);
+  outline-offset: 2px;
+}
+
+.btn.is-loading {
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Alert / Pesan Umpan Balik Form
+   ========================================================================== */
+.form-alert {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  display: none;
+}
+
+.form-alert.is-visible {
+  display: block;
+}
+
+.form-alert-error {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+  border: 1px solid rgba(184, 84, 80, 0.25);
+}
+
+.form-alert-success {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  border: 1px solid rgba(74, 124, 89, 0.25);
+}
+
+/* Penyesuaian Card di Layar Kecil */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 26px 20px;
+    border-radius: var(--radius-md);
+  }
+}

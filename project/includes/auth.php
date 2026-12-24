@@ -23,21 +23,32 @@ function start_secure_session(): void
 }
 
 /**
- * Mengecek apakah pengguna sudah login
+ * Mengecek apakah pengguna sudah login (session berisi MongoDB ObjectId yang valid)
  */
 function is_logged_in(): bool
 {
     start_secure_session();
-    return isset($_SESSION['user_id']) && (int) $_SESSION['user_id'] > 0;
+    $userId = $_SESSION['user_id'] ?? null;
+    return is_string($userId) && mongo_object_id($userId) !== null;
 }
 
 /**
- * Mengambil ID pengguna yang sedang login
+ * Mengambil ID pengguna (string 24 karakter hex ObjectId) yang sedang login
  */
-function current_user_id(): ?int
+function current_user_id(): ?string
 {
     start_secure_session();
-    return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+    $userId = $_SESSION['user_id'] ?? null;
+    return (is_string($userId) && mongo_object_id($userId) !== null) ? $userId : null;
+}
+
+/**
+ * Mengambil ID pengguna dalam bentuk objek MongoDB\BSON\ObjectId
+ */
+function current_user_object_id(): ?\MongoDB\BSON\ObjectId
+{
+    $userId = current_user_id();
+    return $userId !== null ? mongo_object_id($userId) : null;
 }
 
 /**
@@ -48,7 +59,7 @@ function current_user(): array
     start_secure_session();
 
     return [
-        'id' => $_SESSION['user_id'] ?? null,
+        'id' => current_user_id(),
         'name' => $_SESSION['user_name'] ?? 'Muslimah',
         'email' => $_SESSION['user_email'] ?? '',
     ];

@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Nalaa — Stylesheet Utama (Variabel Warna, Tipografi, & Layout Halaman)
+   Konsep Desain: Light Beige x Muted Blue dengan nuansa Islami modern
+   ========================================================================== */
+
+:root {
+  /* Palet Warna Utama */
+  --bg-beige: #f6f1e9;
+  --bg-beige-soft: #faf7f2;
+  --bg-sand: #ebe2d3;
+
+  --dusty-blue: #6f8ca6;
+  --dusty-blue-light: #93adc3;
+  --deep-blue: #2f4863;
+  --deep-blue-dark: #213449;
+
+  --soft-gold: #c8a96a;
+  --soft-gold-light: #e4cfa2;
+
+  /* Warna Teks */
+  --text-main: #233140;
+  --text-muted: #5e6d7c;
+  --text-light: #8996a3;
+  --text-on-dark: #f7f4ee;
+
+  /* Warna Status */
+  --color-error: #b85450;
+  --color-error-bg: rgba(184, 84, 80, 0.1);
+  --color-success: #4a7c59;
+  --color-success-bg: rgba(74, 124, 89, 0.1);
+
+  /* Glassmorphism & Border */
+  --glass-bg: rgba(255, 253, 249, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 18px 45px rgba(33, 52, 73, 0.08),
+                  0 4px 12px rgba(200, 169, 106, 0.08);
+  --glass-shadow-hover: 0 24px 54px rgba(33, 52, 73, 0.12),
+                        0 8px 20px rgba(200, 169, 106, 0.14);
+
+  /* Tipografi */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radius & Transisi */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --transition-fast: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reset Dasar */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-main);
+  background-color: var(--bg-beige);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(147, 173, 195, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(200, 169, 106, 0.18) 0%, transparent 45%),
+    linear-gradient(135deg, var(--bg-beige-soft) 0%, var(--bg-beige) 55%, var(--bg-sand) 100%);
+  min-height: 100vh;
+  line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle Grain Texture Overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--dusty-blue);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Tipografi Utilitas */
+.text-title {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--deep-blue);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.text-caption {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Layout Halaman Autentikasi (Login & Register)
+   ========================================================================== */
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  min-height: 100dvh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Panel Kiri: Identitas & Sapaan */
+.auth-brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px 48px;
+  height: 100dvh;
+  color: var(--text-on-dark);
+  background: linear-gradient(155deg, var(--deep-blue-dark) 0%, var(--deep-blue) 52%, var(--dusty-blue) 100%);
+  overflow: hidden;
+}
+
+/* Ornamen lengkung Islami & cahaya halus di panel kiri */
+.auth-brand-panel::before {
+  content: "";
+  position: absolute;
+  top: -12%;
+  right: -18%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 169, 106, 0.22);
+  background: radial-gradient(circle, rgba(200, 169, 106, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.auth-brand-panel::after {
+  content: "";
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+  width: 320px;
+  height: 440px;
+  border-top-left-radius: 180px;
+  border-top-right-radius: 180px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.auth-moon {
+  width: 44px;
+  height: 44px;
+  color: var(--soft-gold-light);
+  filter: drop-shadow(0 4px 12px rgba(200, 169, 106, 0.35));
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  margin-top: auto;
+}
+
+.auth-brand-copy h2 {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  color: #ffffff;
+}
+
+.auth-brand-copy p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(247, 244, 238, 0.86);
+}
+
+/* Garis aksen soft gold tipis di bawah paragraf sapaan */
+.auth-brand-copy::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 24px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--soft-gold), var(--soft-gold-light));
+}
+
+/* Panel Kanan: Logo & Form */
+.auth-form-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  padding: 16px 28px;
+  position: relative;
+  overflow-y: auto;
+}
+
+/* Logo menyatu alami dengan background beige tanpa kotak tempelan */
+.auth-logo {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 14px;
+  mix-blend-mode: multiply;
+  filter: brightness(1.08) contrast(1.06);
+  user-select: none;
+}
+
+/* ==========================================================================
+   Responsif (Tablet, Mobile & Layar Pendek)
+   ========================================================================== */
+@media (max-width: 900px), (max-height: 640px) {
+  .auth-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .auth-brand-panel {
+    height: auto;
+  }
+
+  .auth-form-panel {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-brand-panel {
+    padding: 28px 24px 32px;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+  }
+
+  .auth-brand-copy {
+    margin-top: 18px;
+    max-width: 100%;
+  }
+
+  .auth-brand-copy h2 {
+    font-size: 1.65rem;
+    margin-bottom: 10px;
+  }
+
+  .auth-brand-copy p {
+    font-size: 0.9375rem;
+  }
+
+  .auth-form-panel {
+    padding: 24px 20px 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-brand-panel {
+    padding: 24px 20px 28px;
+  }
+
+  .auth-moon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .auth-logo {
+    width: 200px;
+    height: auto;
+    margin: 0 auto 12px;
+  }
+
+  .text-title {
+    font-size: 1.38rem;
+  }
+}

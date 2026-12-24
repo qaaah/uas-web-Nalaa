@@ -51,7 +51,7 @@ function env_get(string $key, string $default = ''): string
  */
 function app_url(string $path = ''): string
 {
-    $baseUrl = rtrim(env_get('APP_URL', 'http://localhost/nalaa'), '/');
+    $baseUrl = rtrim(env_get('APP_URL', 'http://localhost/uas-web-Nalaa/project'), '/');
     $cleanPath = ltrim($path, '/');
 
     return $cleanPath === '' ? $baseUrl : $baseUrl . '/' . $cleanPath;

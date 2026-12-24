@@ -76,3 +76,37 @@ function format_tanggal_indonesia(string $dateStr): string
 
     return "{$namaHari}, {$tgl} {$namaBulan} {$tahun}";
 }
+
+/**
+ * Menyimpan pesan flash sementara di session (error atau success)
+ */
+function set_flash(string $type, string $message): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $_SESSION['flash'] = [
+        'type' => $type,
+        'message' => $message,
+    ];
+}
+
+/**
+ * Mengambil dan menghapus pesan flash dari session
+ */
+function get_flash(): ?array
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    if (empty($_SESSION['flash']) || !is_array($_SESSION['flash'])) {
+        return null;
+    }
+
+    $flash = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+
+    return $flash;
+}
