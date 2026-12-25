@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Nalaa — Animasi & Transisi Halus
+   ========================================================================== */
+
+/* Keyframes Masuk Halaman */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Keyframe Melayang Halus untuk Ikon Bulan Sabit */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+
+/* Keyframe Efek Ripple pada Tombol Saat Ditekan */
+@keyframes btnRipple {
+  from {
+    transform: scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Keyframe Getar Halus jika Validasi Gagal */
+@keyframes shakeGentle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* Penerapan Animasi */
+.auth-brand-copy {
+  animation: fadeSlideRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-moon {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+.auth-logo {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-card {
+  animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+/* Elemen Ripple di dalam Tombol (dibuat via app.js) */
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  transform: scale(0);
+  animation: btnRipple 0.55s ease-out forwards;
+}
+
+.is-shaking {
+  animation: shakeGentle 0.36s ease-in-out;
+}
+
+/* Hormati preferensi aksesibilitas pengguna jika menonaktifkan animasi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
