@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Nalaa — Menstrual Cycle (dipakai bersama ibadah.css)
+   ========================================================================== */
+.cy-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dusty-rose); }
+
+.cy-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0; }
+.cy-dow { text-align: center; padding: 4px 0; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--app-text-muted); }
+.cy-day { position: relative; min-height: 64px; padding: 6px 8px; border: 1px solid var(--border-warm); border-radius: var(--radius-control); background: var(--surface-white); transition: border-color var(--transition-fast); }
+.cy-day:hover { border-color: var(--app-muted-blue); }
+.cy-num { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; font-weight: 700; color: var(--app-deep-blue); }
+.cy-day small { position: absolute; top: 8px; right: 8px; font-size: 0.68rem; color: var(--app-text-muted); }
+.cy-day .cy-dot { position: absolute; left: 10px; bottom: 9px; }
+.cy-day.is-haid { background: var(--rose-tint); border-color: #ecd3d0; }
+.cy-day.is-out { opacity: 0.45; }
+.cy-day.is-selected { border: 1.5px solid #8b4c56; }
+.cy-day.is-today .cy-num { background: var(--app-deep-blue); color: #fff; }
+
+.cy-picked { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius-control); background: var(--warm-beige); }
+.cy-picked-date { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--app-deep-blue); }
+.cy-chips { margin: 6px 0; }
+.cy-picked-actions { display: flex; flex-direction: column; gap: 8px; }
+.cy-label { margin-top: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--app-text-muted); }
+
+.cy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 18px; border: 0; border-radius: var(--radius-control); background: #8b4c56; color: #fff; font: 600 0.875rem var(--font-body); cursor: pointer; transition: background-color var(--transition-fast); }
+.cy-btn:hover { background: #743e47; }
+
+.cy-stats, .cy-two { display: grid; gap: 10px; margin: 12px 0; }
+.cy-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cy-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cy-stats strong, .cy-two strong { display: block; font-size: 1.15rem; }
+
+.cy-history { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border-warm); }
+.cy-history[hidden] { display: none; }
+.cy-history-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cy-bar { background: var(--beige-2); }
+.cy-bar span { background: var(--dusty-rose); }
+.cy-icon { display: inline-flex; align-items: center; justify-content: center; }
+.cy-legend { display: flex; align-items: center; gap: 6px; }
+.cy-box { width: 10px; height: 10px; border-radius: 3px; background: var(--beige-2); }
+.cy-box.is-haid { background: var(--dusty-rose); }
+
+.cy-day-count strong { font-family: var(--font-display); font-size: 2rem; color: var(--app-deep-blue); }
+.cy-form { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.cy-form .form-label { display: block; }
+.cy-check { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.cy-note { padding: 10px 12px; border-radius: var(--radius-control); background: var(--blue-tint); font-size: 0.76rem; }
+.cy-actions { display: flex; gap: 8px; }
+
+.cy-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.cy-options input { position: absolute; opacity: 0; pointer-events: none; }
+.cy-options span { display: inline-block; padding: 7px 16px; border: 1px solid var(--border-warm); border-radius: var(--radius-pill); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.cy-options input:checked + span { background: var(--rose-tint); border-color: var(--dusty-rose); color: #8b4c56; }
+.cy-options input:focus-visible + span { outline: 2px solid var(--app-soft-gold); outline-offset: 2px; }
+.cy-stepper { display: flex; align-items: center; gap: 10px; }
+.cy-stepper output { min-width: 62px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+
+@media (max-width: 560px) {
+  .cy-day { min-height: 48px; padding: 3px; }
+  .cy-day small { top: auto; bottom: 3px; right: 4px; }
+  .cy-day .cy-dot { left: 5px; bottom: 6px; }
+  .cy-stats { grid-template-columns: 1fr; }
+  .cy-picked-actions { width: 100%; }
+}
