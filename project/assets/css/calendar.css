@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Nalaa — Stylesheet Islamic Calendar (Sesuai Wireframe & Palet Nalaa)
+   Responsif untuk Desktop 1440px, Tablet, dan Mobile 390px
+   ========================================================================== */
+
+.cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cal-card {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 26px;
+}
+
+/* Header Navigasi Bulan */
+.cal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cal-month-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.cal-hijri-range {
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+  margin-top: 3px;
+}
+
+.cal-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cal-btn-today {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.84rem;
+}
+
+.cal-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-warm);
+  background-color: var(--surface-white);
+  color: var(--app-deep-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cal-nav-btn:hover {
+  background-color: var(--blue-tint);
+  border-color: var(--app-muted-blue);
+}
+
+.cal-nav-btn:active {
+  transform: scale(0.96);
+}
+
+/* Legenda Kalender */
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cal-dot.is-gold {
+  background-color: var(--app-soft-gold);
+}
+
+.cal-dot.is-special {
+  background-color: #3d6386;
+}
+
+.cal-dot.is-ayyamul {
+  background-color: var(--app-muted-blue);
+}
+
+.cal-dot.is-sunnah-ring {
+  background-color: transparent;
+  border: 1.75px solid var(--app-muted-blue);
+}
+
+.cal-dot.is-today-badge {
+  background-color: var(--app-deep-blue);
+}
+
+/* Error State Banner */
+.cal-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-control);
+  background-color: var(--color-error-bg);
+  border: 1px solid rgba(184, 84, 80, 0.25);
+  color: var(--color-error);
+  font-size: 0.82rem;
+}
+
+.cal-error-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.cal-retry-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+/* Nama Hari (MIN–SAB) */
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+/* Grid Tanggal */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 94px;
+  padding: 20px 8px 30px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-warm);
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--font-body);
+  color: var(--app-text);
+  transition: transform var(--transition-fast),
+              border-color var(--transition-fast),
+              background-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.cal-cell:hover {
+  transform: translateY(-2px);
+  border-color: var(--app-muted-blue);
+  background-color: var(--surface-white);
+  box-shadow: 0 6px 14px rgba(31, 53, 82, 0.06);
+}
+
+.cal-cell:focus-visible {
+  outline: 2px solid var(--app-soft-gold);
+  outline-offset: 2px;
+}
+
+.cal-cell.is-empty {
+  background-color: transparent;
+  border-color: transparent;
+  cursor: default;
+  pointer-events: none;
+  min-height: 94px;
+}
+
+.cal-cell.has-major {
+  background-color: rgba(247, 237, 214, 0.42);
+  border-color: rgba(201, 162, 90, 0.45);
+}
+
+.cal-cell.is-selected {
+  background-color: var(--blue-tint);
+  border: 1.5px solid var(--app-deep-blue);
+  box-shadow: 0 6px 16px rgba(31, 53, 82, 0.1);
+}
+
+/* Tanggal Hijriah kecil di pojok kanan atas & Masehi besar di tengah */
+.cal-h-day {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #7d5f24;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.cal-g-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  line-height: 1.1;
+}
+
+/* Highlight Hari Ini */
+.cal-cell.is-today .cal-g-day {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 50%;
+  background-color: var(--app-deep-blue);
+  color: #ffffff;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 10px rgba(31, 53, 82, 0.2);
+}
+
+.cal-cell.is-today.is-selected {
+  border-color: var(--app-deep-blue);
+  background-color: var(--blue-tint);
+}
+
+/* Bagian Bawah Sel: Titik Penanda & Tag Awal Bulan */
+.cal-cell-bottom {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.cal-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 8px;
+}
+
+.cal-month-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #7d5f24;
+  background-color: var(--gold-tint);
+  padding: 1.5px 6px;
+  border-radius: var(--radius-pill);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cal-footnote {
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+  line-height: 1.5;
+}
+
+/* Loading State Overlay */
+.cal-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.cal-loading.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cal-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--blue-tint);
+  border-top-color: var(--app-deep-blue);
+  animation: calSpin 0.8s linear infinite;
+}
+
+@keyframes calSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Kolom Kanan: Detail Tanggal & Upcoming Events */
+.cal-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.cal-detail-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cal-detail-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+  margin-bottom: 6px;
+}
+
+.cal-detail-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+
+.cal-detail-note {
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.cal-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Responsif (Tablet & Mobile 390px)
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .cal-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cal-card {
+    padding: 18px 14px;
+  }
+
+  .cal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .cal-month-title {
+    font-size: 1.4rem;
+  }
+
+  .cal-nav-controls {
+    justify-content: space-between;
+  }
+
+  .cal-btn-today {
+    flex: 1;
+  }
+
+  .cal-error-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cal-weekdays {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .cal-grid {
+    gap: 4px;
+  }
+
+  .cal-cell,
+  .cal-cell.is-empty {
+    min-height: 62px;
+    padding: 16px 4px 16px;
+    border-radius: 10px;
+  }
+
+  .cal-g-day {
+    font-size: 1.05rem;
+  }
+
+  .cal-cell.is-today .cal-g-day {
+    min-width: 26px;
+    height: 26px;
+    font-size: 0.86rem;
+    padding: 0 5px;
+  }
+
+  .cal-h-day {
+    top: 4px;
+    right: 5px;
+    font-size: 8.5px;
+  }
+
+  .cal-cell-bottom {
+    left: 2px;
+    right: 2px;
+    bottom: 5px;
+  }
+
+  .cal-month-tag {
+    display: none;
+  }
+}

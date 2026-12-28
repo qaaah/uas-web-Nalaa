@@ -32,7 +32,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
         <span class="nav-label">Dashboard</span>
       </a>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>" title="Islamic Calendar (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/calendar.php')) ?>" class="nav-item <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>" title="Islamic Calendar">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="17" rx="3"/>
           <path d="M16 2v4M8 2v4M3 9.5h18"/>
@@ -125,7 +125,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <span>Home</span>
   </a>
 
-  <a href="#" class="bottom-nav-item <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>" aria-disabled="true">
+  <a href="<?= e(app_url('pages/calendar.php')) ?>" class="bottom-nav-item <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>">
     <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="3" y="4" width="18" height="17" rx="3"/>
       <path d="M16 2v4M8 2v4M3 9.5h18"/>
