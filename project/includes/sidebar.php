@@ -6,7 +6,10 @@
  * Variabel opsional dari halaman pemanggil:
  * - $activeMenu (string): 'dashboard' | 'calendar' | 'ibadah' | 'cycle' | 'qadha' | 'ramadan' | 'profile' | 'settings'
  */
+require_once dirname(__DIR__) . '/services/qadha.php';
+
 $activeMenu = $activeMenu ?? 'dashboard';
+$qadhaBadge = current_user_object_id() ? qadha_sisa(current_user_object_id()) : 0;
 $sidebarUser = current_user();
 $sidebarInitial = get_initial($sidebarUser['name']);
 ?>
@@ -37,7 +40,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
         <span class="nav-label">Islamic Calendar</span>
       </a>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'ibadah' ? 'is-active' : '' ?>" title="Ibadah Tracker (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/ibadah.php')) ?>" class="nav-item <?= $activeMenu === 'ibadah' ? 'is-active' : '' ?>" title="Ibadah Tracker">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
         </svg>
@@ -48,19 +51,20 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <div class="nav-group">
       <div class="nav-group-label">Personal Tracker</div>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'cycle' ? 'is-active' : '' ?>" title="Menstrual Cycle (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/menstrual.php')) ?>" class="nav-item <?= $activeMenu === 'cycle' ? 'is-active' : '' ?>" title="Menstrual Cycle">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>
         </svg>
         <span class="nav-label">Menstrual Cycle</span>
       </a>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'qadha' ? 'is-active' : '' ?>" title="Qadha Tracker (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/qadha.php')) ?>" class="nav-item <?= $activeMenu === 'qadha' ? 'is-active' : '' ?>" title="Qadha Tracker">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12a9 9 0 1 1-2.6-6.36L21 8"/>
           <path d="M21 3v5h-5"/>
         </svg>
         <span class="nav-label">Qadha Tracker</span>
+        <?php if ($qadhaBadge > 0): ?><span class="nav-badge"><?= $qadhaBadge ?></span><?php endif; ?>
       </a>
     </div>
 
@@ -129,7 +133,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <span>Kalender</span>
   </a>
 
-  <a href="#" class="bottom-nav-item <?= $activeMenu === 'ibadah' ? 'is-active' : '' ?>" aria-disabled="true">
+  <a href="<?= e(app_url('pages/ibadah.php')) ?>" class="bottom-nav-item <?= $activeMenu === 'ibadah' ? 'is-active' : '' ?>">
     <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
     </svg>
