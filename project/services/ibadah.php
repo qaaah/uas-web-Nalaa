@@ -4,7 +4,9 @@
  *
  * Collection:
  * - ibadah_logs    : { userId, tanggal, selesai:{kunci:bool}, tilawah:int, total_aktif, total_selesai, persen }
- * - ibadah_targets : { userId, nama_target, sumber, jumlah, periode, deleted_at }
+ * - ibadah_targets : { userId, nama_target, kategori | sumber, jumlah, periode, deleted_at }
+ *   kategori = target buatan pengguna (tampil sebagai item checklist)
+ *   sumber   = target bawaan (memantau item yang sudah ada di checklist)
  */
 require_once dirname(__DIR__) . '/config/mongodb.php';
 require_once __DIR__ . '/aladhan.php';
@@ -15,6 +17,16 @@ const IBADAH_GRUP = [
     'tilawah' => ['label' => 'Tilawah', 'item' => ['tilawah' => "Tilawah Al-Qur'an"]],
     'dzikir' => ['label' => 'Dzikir', 'item' => ['dzikir_pagi' => 'Dzikir pagi', 'dzikir_petang' => 'Dzikir petang']],
     'sunnah' => ['label' => 'Shalat sunnah', 'item' => ['dhuha' => 'Shalat Dhuha', 'rawatib' => 'Rawatib', 'witir' => 'Witir']],
+];
+
+/** Pilihan "Jenis ibadah" saat menambah target */
+const IBADAH_KATEGORI = [
+    'wajib'   => 'Shalat wajib',
+    'sunnah'  => 'Shalat sunnah',
+    'tilawah' => 'Tilawah',
+    'dzikir'  => 'Dzikir',
+    'puasa'   => 'Puasa sunnah',
+    'lainnya' => 'Lainnya',
 ];
 
 /** Sumber data yang bisa dijadikan target: label, satuan, batas harian, batas mingguan */
@@ -91,7 +103,10 @@ function ibadah_seed_target(\MongoDB\BSON\ObjectId $userId): void
 function ibadah_daftar_target(\MongoDB\BSON\ObjectId $userId): array
 {
     return mongo_collection('ibadah_targets')->find(
-        ['userId' => $userId, 'deleted_at' => null, 'sumber' => ['$exists' => true]],
+        ['userId' => $userId, 'deleted_at' => null, '$or' => [
+            ['sumber' => ['$exists' => true]],
+            ['kategori' => ['$exists' => true]],
+        ]],
         ['sort' => ['created_at' => 1, '_id' => 1]] + IBADAH_ARRAY_MAP
     )->toArray();
 }
@@ -100,12 +115,42 @@ function ibadah_daftar_target(\MongoDB\BSON\ObjectId $userId): array
 function ibadah_target_tilawah(array $targets): int
 {
     foreach ($targets as $t) {
-        if ($t['sumber'] === 'tilawah' && $t['periode'] === 'harian') {
+        if (($t['sumber'] ?? '') === 'tilawah' && $t['periode'] === 'harian') {
             return max(1, (int) $t['jumlah']);
         }
     }
 
     return IBADAH_TILAWAH_DEFAULT;
+}
+
+/** Semua target buatan pengguna, termasuk yang sudah dihapus (untuk riwayat) */
+function ibadah_item_kustom(\MongoDB\BSON\ObjectId $userId): array
+{
+    return mongo_collection('ibadah_targets')->find(
+        ['userId' => $userId, 'kategori' => ['$exists' => true]],
+        ['sort' => ['created_at' => 1, '_id' => 1]] + IBADAH_ARRAY_MAP
+    )->toArray();
+}
+
+/**
+ * Item buatan pengguna yang berlaku pada satu tanggal, dikelompokkan per kategori.
+ * Berlaku sejak hari dibuat sampai sehari sebelum dihapus.
+ */
+function ibadah_item_pada(array $semua, DateTimeImmutable $date): array
+{
+    $zona = new DateTimeZone(NALAA_TIMEZONE);
+    $tgl = static fn ($waktu): string => $waktu->toDateTime()->setTimezone($zona)->format('Y-m-d');
+    $hari = $date->format('Y-m-d');
+    $hasil = [];
+
+    foreach ($semua as $t) {
+        if ($tgl($t['created_at']) > $hari || ($t['deleted_at'] !== null && $tgl($t['deleted_at']) <= $hari)) {
+            continue;
+        }
+        $hasil[$t['kategori']]['t_' . $t['_id']] = $t['nama_target'];
+    }
+
+    return $hasil;
 }
 
 /** Ambil log dalam rentang tanggal, dikunci per tanggal */
@@ -126,8 +171,9 @@ function ibadah_logs(\MongoDB\BSON\ObjectId $userId, string $dari, string $sampa
 
 /**
  * Hitung progres satu hari. Saat mode haid, shalat & puasa dijeda (tidak dihitung).
+ * $kustom adalah hasil ibadah_item_pada().
  */
-function ibadah_hitung(array $log, bool $adaPuasa, int $targetTilawah, bool $modeHaid): array
+function ibadah_hitung(array $log, bool $adaPuasa, int $targetTilawah, bool $modeHaid, array $kustom = []): array
 {
     $selesai = $log['selesai'] ?? [];
     $halaman = (int) ($log['tilawah'] ?? 0);
@@ -135,27 +181,40 @@ function ibadah_hitung(array $log, bool $adaPuasa, int $targetTilawah, bool $mod
     $total = 0;
     $totalSelesai = 0;
 
-    foreach (IBADAH_GRUP as $kunciGrup => $g) {
-        $dijeda = $modeHaid && in_array($kunciGrup, ['wajib', 'sunnah'], true);
+    foreach (IBADAH_KATEGORI as $kunciGrup => $label) {
+        $item = (IBADAH_GRUP[$kunciGrup]['item'] ?? []) + ($kustom[$kunciGrup] ?? []);
+        if (!$item) {
+            continue;
+        }
+        $dijeda = $modeHaid && in_array($kunciGrup, ['wajib', 'sunnah', 'puasa'], true);
         $done = 0;
-        foreach (array_keys($g['item']) as $kunci) {
+        foreach (array_keys($item) as $kunci) {
             $done += $kunci === 'tilawah' ? (int) ($halaman >= $targetTilawah) : (int) !empty($selesai[$kunci]);
         }
-        $jumlah = $dijeda ? 0 : count($g['item']);
+        $jumlah = $dijeda ? 0 : count($item);
         $done = $dijeda ? 0 : $done;
         $persen = $jumlah > 0 ? (int) round($done / $jumlah * 100) : 0;
         if ($kunciGrup === 'tilawah') {
-            $persen = (int) min(100, round($halaman / $targetTilawah * 100));
+            // Halaman yang belum mencapai target tetap terlihat sebagai progres
+            $sebagian = $halaman < $targetTilawah ? $halaman / $targetTilawah : 0;
+            $persen = (int) min(100, round(($done + $sebagian) / $jumlah * 100));
         }
-        $grup[$kunciGrup] = ['label' => $g['label'], 'selesai' => $done, 'total' => $jumlah, 'persen' => $persen, 'dijeda' => $dijeda];
+        $grup[$kunciGrup] = ['label' => $label, 'item' => $item, 'selesai' => $done, 'total' => $jumlah, 'persen' => $persen, 'dijeda' => $dijeda];
         $total += $jumlah;
         $totalSelesai += $done;
     }
 
-    // Puasa sunnah hanya masuk hitungan pada hari puasa
+    // Puasa sunnah dari kalender hanya masuk hitungan pada hari puasa
     if ($adaPuasa && !$modeHaid) {
         $total++;
         $totalSelesai += (int) !empty($selesai['puasa']);
+
+        // Jika ada target puasa buatan sendiri, baris kelompoknya ikut menghitung puasa hari ini
+        if (isset($grup['puasa'])) {
+            $grup['puasa']['total']++;
+            $grup['puasa']['selesai'] += (int) !empty($selesai['puasa']);
+            $grup['puasa']['persen'] = (int) round($grup['puasa']['selesai'] / $grup['puasa']['total'] * 100);
+        }
     }
 
     return [
@@ -185,7 +244,8 @@ function ibadah_simpan(\MongoDB\BSON\ObjectId $userId, DateTimeImmutable $date, 
         $log,
         ibadah_info_hari($date)['puasa'] !== '',
         ibadah_target_tilawah(ibadah_daftar_target($userId)),
-        $modeHaid
+        $modeHaid,
+        ibadah_item_pada(ibadah_item_kustom($userId), $date)
     );
 
     $col->updateOne($filter, ['$set' => [
@@ -296,7 +356,8 @@ function ibadah_ringkasan_dashboard(\MongoDB\BSON\ObjectId $userId): array
         $logs[$today->format('Y-m-d')] ?? [],
         ibadah_info_hari($today)['puasa'] !== '',
         ibadah_target_tilawah(ibadah_daftar_target($userId)),
-        cycle_is_haid($userId, $today)
+        cycle_is_haid($userId, $today),
+        ibadah_item_pada(ibadah_item_kustom($userId), $today)
     );
 
     return ['hari' => $hari, 'minggu' => ibadah_riwayat($logs, $dari, $today)];

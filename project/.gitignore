@@ -20,3 +20,6 @@ Thumbs.db
 
 # Environment configuration
 .env
+
+# Foto profil unggahan pengguna
+assets/uploads/

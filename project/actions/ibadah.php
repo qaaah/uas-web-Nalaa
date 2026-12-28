@@ -32,6 +32,9 @@ try {
         foreach (IBADAH_GRUP as $g) {
             $valid = array_merge($valid, array_keys($g['item']));
         }
+        foreach (ibadah_item_pada(ibadah_item_kustom($userId), $date) as $item) {
+            $valid = array_merge($valid, array_keys($item));
+        }
 
         if (!in_array($kunci, $valid, true)) {
             set_flash('error', 'Item ibadah tidak dikenali.');
@@ -50,9 +53,20 @@ try {
         $id = (string) ($_POST['id'] ?? '');
         $nama = trim((string) ($_POST['nama_target'] ?? ''));
         $sumber = (string) ($_POST['sumber'] ?? '');
+        $kategori = (string) ($_POST['kategori'] ?? '');
         $periode = ($_POST['periode'] ?? '') === 'mingguan' ? 'mingguan' : 'harian';
         $jumlah = (int) ($_POST['jumlah'] ?? 0);
-        $maks = IBADAH_SUMBER[$sumber][$periode === 'harian' ? 2 : 3] ?? 0;
+
+        if ($sumber !== '') {
+            // Target bawaan (dan tombol Siapkan Ramadan)
+            $maks = IBADAH_SUMBER[$sumber][$periode === 'harian' ? 2 : 3] ?? 0;
+            $jenis = ['sumber' => $sumber];
+        } else {
+            // Item checklist dicentang sekali sehari
+            $maks = isset(IBADAH_KATEGORI[$kategori]) ? ($periode === 'harian' ? 1 : 7) : 0;
+            $jumlah = $periode === 'harian' ? 1 : $jumlah;
+            $jenis = ['kategori' => $kategori];
+        }
 
         if ($nama === '' || mb_strlen($nama, 'UTF-8') > 60) {
             set_flash('error', 'Nama target wajib diisi, maksimal 60 karakter.');
@@ -62,14 +76,15 @@ try {
             set_flash('error', "Jumlah untuk pilihan ini harus antara 1 dan {$maks}.");
         } else {
             $col = mongo_collection('ibadah_targets');
-            $data = ['nama_target' => $nama, 'sumber' => $sumber, 'jumlah' => $jumlah, 'periode' => $periode, 'updated_at' => mongo_now()];
+            $data = ['nama_target' => $nama, 'jumlah' => $jumlah, 'periode' => $periode, 'updated_at' => mongo_now()] + $jenis;
 
             if ($id === '') {
                 $col->insertOne($data + ['userId' => $userId, 'deleted_at' => null, 'created_at' => mongo_now()]);
                 set_flash('success', 'Target berhasil ditambahkan.');
             } else {
                 $oid = mongo_object_id($id);
-                $hasil = $oid ? $col->updateOne(['_id' => $oid, 'userId' => $userId, 'deleted_at' => null], ['$set' => $data]) : null;
+                $filter = ['_id' => $oid, 'userId' => $userId, 'deleted_at' => null, array_key_first($jenis) => ['$exists' => true]];
+                $hasil = $oid ? $col->updateOne($filter, ['$set' => $data]) : null;
                 $ok = $hasil !== null && $hasil->getMatchedCount() === 1;
                 set_flash($ok ? 'success' : 'error', $ok ? 'Target berhasil diperbarui.' : 'Target tidak ditemukan.');
             }

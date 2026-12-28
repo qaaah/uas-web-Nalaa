@@ -95,6 +95,7 @@
 .ib-modal::backdrop { background: rgba(31, 53, 82, 0.4); }
 .ib-modal form { display: flex; flex-direction: column; gap: 12px; }
 .ib-modal label { display: block; }
+.ib-modal label[hidden] { display: none; }
 .ib-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
 @media (max-width: 480px) {

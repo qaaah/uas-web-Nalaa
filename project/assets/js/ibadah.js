@@ -15,30 +15,47 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Membuka modal target; batas jumlah menyesuaikan jenis ibadah dan periode
+ * Membuka modal target.
+ * Target buatan sendiri memilih "Jenis ibadah"; target bawaan memakai sumbernya.
  */
 function initTargetModal() {
   const modal = document.getElementById('targetModal');
   if (!modal) return;
 
   const form = modal.querySelector('form');
-  const { sumber, periode, jumlah } = form.elements;
-  const aturBatas = () => {
-    jumlah.max = sumber.selectedOptions[0].dataset[periode.value];
+  const { sumber, kategori, periode, jumlah } = form.elements;
+  const batas = JSON.parse(modal.dataset.batas);
+  const fieldKategori = modal.querySelector('[data-field-kategori]');
+  const fieldJumlah = modal.querySelector('[data-field-jumlah]');
+  const labelJumlah = modal.querySelector('[data-label-jumlah]');
+
+  const aturForm = () => {
+    const bawaan = sumber.value !== '';
+    const harian = periode.value === 'harian';
+    fieldKategori.hidden = bawaan;
+    fieldJumlah.hidden = !bawaan && harian;
+    if (bawaan) {
+      jumlah.max = batas[sumber.value][periode.value];
+      labelJumlah.textContent = `Jumlah target (${batas[sumber.value].satuan})`;
+    } else {
+      jumlah.max = harian ? 1 : 7;
+      labelJumlah.textContent = 'Berapa hari dalam seminggu';
+      if (harian) jumlah.value = 1;
+    }
   };
-  sumber.addEventListener('change', aturBatas);
-  periode.addEventListener('change', aturBatas);
+  periode.addEventListener('change', aturForm);
 
   document.querySelectorAll('[data-target-open]').forEach((button) => {
     button.addEventListener('click', () => {
       form.reset();
       form.elements.id.value = button.dataset.id || '';
       form.elements.nama_target.value = button.dataset.nama || '';
-      sumber.value = button.dataset.sumber || 'tilawah';
+      sumber.value = button.dataset.sumber || '';
+      kategori.value = button.dataset.kategori || 'sunnah';
       periode.value = button.dataset.periode || 'harian';
       jumlah.value = button.dataset.jumlah || 1;
       modal.querySelector('[data-modal-title]').textContent = button.dataset.id ? 'Edit target' : 'Tambah target';
-      aturBatas();
+      aturForm();
       modal.showModal();
     });
   });

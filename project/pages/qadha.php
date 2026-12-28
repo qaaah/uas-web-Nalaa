@@ -56,13 +56,7 @@ $pageTitle = 'Qadha Tracker';
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <?php foreach ($css as $file): ?>
-  <link rel="stylesheet" href="<?= e(app_url("assets/css/qadha.css")) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . "/assets/css/qadha.css")) ?>">
-  <link rel="stylesheet" href="<?= e(app_url("assets/css/ibadah.css")) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . "/assets/css/ibadah.css")) ?>">
-  <link rel="stylesheet" href="<?= e(app_url("assets/css/menstrual.css")) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . "/assets/css/menstrual.css")) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/style.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url("assets/css/{$file}.css")) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . "/assets/css/{$file}.css")) ?>">
   <?php endforeach; ?>
 </head>
 <body class="app-body">
