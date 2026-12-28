@@ -27,7 +27,8 @@
 .cy-stats, .cy-two { display: grid; gap: 10px; margin: 12px 0; }
 .cy-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cy-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cy-stats strong, .cy-two strong { display: block; font-size: 1.15rem; }
+.cy-stats .ib-stat strong { display: block; font-size: 1.0625rem; }
+.cy-two strong { display: block; font-size: 1.15rem; }
 
 .cy-history { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border-warm); }
 .cy-history[hidden] { display: none; }
