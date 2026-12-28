@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Nalaa — Qadha Tracker (dipakai bersama ibadah.css & cycle.css)
+   ========================================================================== */
+.qd-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.qd-big strong { font-family: var(--font-display); font-size: 2.4rem; color: var(--app-deep-blue); }
+.qd-chips { margin: 8px 0 0; }
+.qd-estimates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.qd-estimates b { display: block; font-size: 0.92rem; color: var(--app-deep-blue); }
+
+.qd-source { padding: 10px 0; border-top: 1px solid var(--border-warm); }
+.qd-day { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-warm); }
+.qd-date { width: 40px; flex-shrink: 0; padding: 4px 0; border-radius: 10px; background: var(--warm-beige); text-align: center; line-height: 1.2; color: var(--app-deep-blue); }
+.qd-date small { display: block; font-size: 0.68rem; }
+.qd-log { margin-left: 4px; }
+
+.qd-tabs { margin: 12px 0; }
+.qd-tabs button { flex: 1; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; font: 600 0.82rem var(--font-body); color: var(--app-text-muted); cursor: pointer; }
+.qd-tabs button.is-active { background: var(--surface-white); color: var(--app-deep-blue); }
+[data-panel][hidden] { display: none; }
+
+.qd-reminder { display: flex; align-items: center; gap: 12px; }
+.qd-reminder-note { margin: 10px 0 12px; padding-top: 10px; border-top: 1px solid var(--border-warm); }
+.qd-switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; border: 0; border-radius: var(--radius-pill); background: #cfd6dd; cursor: pointer; transition: background-color var(--transition-fast); }
+.qd-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform var(--transition-fast); }
+.qd-switch.is-on { background: var(--app-muted-blue); }
+.qd-switch.is-on::after { transform: translateX(18px); }
+.btn-app-primary:disabled, .btn-app-secondary:disabled { opacity: 0.55; cursor: default; }
+
+@media (max-width: 560px) {
+  .qd-estimates { grid-template-columns: 1fr; }
+}

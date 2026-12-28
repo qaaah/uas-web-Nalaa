@@ -3,12 +3,15 @@
  * Halaman Dashboard — Tahap 2 (Integrasi Aladhan API)
  * Menampilkan tanggal Hijriah, kalender 7 hari, event Islam terdekat,
  * pengingat puasa sunnah, dan countdown Ramadan dari Aladhan API.
- * Modul anggota lain (Ibadah, Siklus, Qadha) tetap menggunakan empty state sementara.
+ * Kartu ibadah terhubung ke Ibadah Tracker; kartu siklus ke Menstrual Cycle; ke Qadha Tracker.
  */
 require_once dirname(__DIR__) . '/includes/auth.php';
 require_once dirname(__DIR__) . '/includes/functions.php';
 require_once dirname(__DIR__) . '/includes/csrf.php';
 require_once dirname(__DIR__) . '/services/aladhan.php';
+require_once dirname(__DIR__) . '/services/ibadah.php';
+require_once dirname(__DIR__) . '/services/cycle.php';
+require_once dirname(__DIR__) . '/services/qadha.php';
 
 require_login();
 
@@ -24,6 +27,31 @@ $weekDays = aladhan_get_week_hijri();
 $upcomingEvents = aladhan_get_upcoming_events(3);
 $fastingReminders = aladhan_get_fasting_reminders(14, 3);
 $ramadanCountdown = aladhan_get_ramadan_countdown();
+
+// Ringkasan dari modul Ibadah Tracker (null jika database bermasalah)
+$ibadah = null;
+try {
+    $ibadah = ibadah_ringkasan_dashboard(current_user_object_id());
+} catch (\Throwable $e) {
+    error_log('Dashboard ibadah: ' . $e->getMessage());
+}
+
+// Ringkasan dari modul Menstrual Cycle
+$siklus = null;
+try {
+    $siklus = cycle_summary(cycle_all(current_user_object_id()));
+} catch (\Throwable $e) {
+    error_log('Dashboard siklus: ' . $e->getMessage());
+}
+
+// Ringkasan dari modul Qadha Tracker
+$qadha = null;
+try {
+    cycle_sync_qadha(current_user_object_id());
+    $qadha = qadha_summary(qadha_debts(current_user_object_id()), qadha_logs(current_user_object_id()));
+} catch (\Throwable $e) {
+    error_log('Dashboard qadha: ' . $e->getMessage());
+}
 
 // Susun ringkasan sapaan hero secara dinamis
 $heroSummary = 'Selamat datang di ruang perencana ibadahmu.';
@@ -94,7 +122,7 @@ $pageTitle = 'Dashboard';
 
               <div class="dash-hero-actions">
                 <a href="#" class="btn-app-primary" aria-disabled="true">Buka kalender</a>
-                <a href="#" class="btn-app-secondary" aria-disabled="true">Catat ibadah</a>
+                <a href="<?= e(app_url('pages/ibadah.php')) ?>" class="btn-app-secondary">Catat ibadah</a>
               </div>
 
               <div class="week-strip-label">Minggu Ini &middot; Masehi &amp; Hijriyah</div>
@@ -153,37 +181,38 @@ $pageTitle = 'Dashboard';
                   </span>
                 </div>
 
-                <div class="empty-state">
-                  <div class="empty-state-icon is-rose" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>
-                    </svg>
+                <?php if ($siklus !== null && $siklus['terakhir'] !== null): ?>
+                  <p class="event-title">Hari ke-<?= $siklus['hari_ke'] ?> <?= $siklus['sedang_haid'] ? '· sedang haid' : 'dalam siklus' ?></p>
+                  <p class="event-meta" style="margin-bottom:12px;">
+                    <?= $siklus['berikutnya'] ? 'Perkiraan haid berikutnya ± ' . e(aladhan_short_gregorian_id($siklus['berikutnya'])) : 'Estimasi muncul setelah minimal ' . CYCLE_MIN_CATATAN . ' haid tercatat.' ?>
+                  </p>
+                <?php else: ?>
+                  <div class="empty-state">
+                    <p class="empty-state-title">Belum ada catatan siklus</p>
+                    <p class="empty-state-text">Catat haid pertamamu di Menstrual Cycle.</p>
                   </div>
-                  <p class="empty-state-title">Belum ada catatan siklus</p>
-                  <p class="empty-state-text">Ringkasan siklus dan estimasi haid akan tampil setelah terhubung dengan modul Menstrual Cycle.</p>
-                </div>
+                <?php endif; ?>
 
-                <button type="button" class="btn-app-rose" disabled aria-disabled="true">Catat haid</button>
+                <a href="<?= e(app_url('pages/menstrual.php')) ?>" class="btn-app-rose btn-app-block">Catat haid</a>
               </section>
 
               <section class="dash-card">
                 <div class="dash-card-head">
                   <h3 class="dash-card-title">Sisa utang puasa</h3>
-                  <a href="#" class="dash-card-link" aria-disabled="true">Detail &rsaquo;</a>
+                  <a href="<?= e(app_url('pages/qadha.php')) ?>" class="dash-card-link">Detail &rsaquo;</a>
                 </div>
 
-                <div class="empty-state">
-                  <div class="empty-state-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 12a9 9 0 1 1-2.6-6.36L21 8"/>
-                      <path d="M21 3v5h-5"/>
-                    </svg>
+                <?php if ($qadha !== null && $qadha['total'] > 0): ?>
+                  <p class="event-title"><?= $qadha['sisa'] ?> hari tersisa</p>
+                  <p class="event-meta" style="margin-bottom:12px;"><?= $qadha['bayar'] ?> dari <?= $qadha['total'] ?> hari sudah diqadha (<?= $qadha['persen'] ?>%)</p>
+                <?php else: ?>
+                  <div class="empty-state">
+                    <p class="empty-state-title">Belum ada catatan qadha</p>
+                    <p class="empty-state-text">Catat utang puasamu di Qadha Tracker.</p>
                   </div>
-                  <p class="empty-state-title">Belum ada catatan qadha</p>
-                  <p class="empty-state-text">Sisa hari dan progres pelunasan puasa akan tampil setelah terhubung dengan modul Qadha Tracker.</p>
-                </div>
+                <?php endif; ?>
 
-                <button type="button" class="btn-app-primary btn-app-block" disabled aria-disabled="true">+ Catat qadha</button>
+                <a href="<?= e(app_url('pages/qadha.php')) ?>" class="btn-app-primary btn-app-block">+ Catat qadha</a>
               </section>
             </div>
 
@@ -283,37 +312,53 @@ $pageTitle = 'Dashboard';
 
           <!-- Kolom Kanan -->
           <div class="dash-col-side">
-            <!-- Ibadah Hari Ini (Empty State Modul Anggota Lain) -->
+            <!-- Ibadah Hari Ini (dari Ibadah Tracker) -->
             <section class="dash-card">
               <div class="dash-card-head">
                 <h3 class="dash-card-title">Ibadah hari ini</h3>
-                <a href="#" class="dash-card-link" aria-disabled="true">Buka tracker &rsaquo;</a>
+                <a href="<?= e(app_url('pages/ibadah.php')) ?>" class="dash-card-link">Buka tracker &rsaquo;</a>
               </div>
 
-              <div class="empty-state">
-                <div class="empty-state-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
-                  </svg>
+              <?php if ($ibadah !== null): ?>
+                <p class="event-title"><?= $ibadah['hari']['persen'] ?>% selesai</p>
+                <p class="event-meta"><?= $ibadah['hari']['selesai'] ?> dari <?= $ibadah['hari']['total'] ?> ibadah hari ini</p>
+                <div class="event-list" style="margin:12px 0;">
+                  <?php foreach ($ibadah['hari']['grup'] as $grup): ?>
+                    <div class="event-item">
+                      <div class="event-body"><div class="event-title"><?= e($grup['label']) ?></div></div>
+                      <span class="chip chip-neutral"><?= $grup['dijeda'] ? 'Dijeda' : e($grup['selesai'] . '/' . $grup['total']) ?></span>
+                    </div>
+                  <?php endforeach; ?>
                 </div>
-                <p class="empty-state-title">Belum ada target ibadah</p>
-                <p class="empty-state-text">Progres harian, streak, dan daftar target akan tampil setelah terhubung dengan modul Ibadah Tracker.</p>
-              </div>
+              <?php else: ?>
+                <div class="empty-state">
+                  <p class="empty-state-title">Data ibadah belum dapat dimuat</p>
+                  <p class="empty-state-text">Pastikan layanan MongoDB aktif, lalu muat ulang halaman.</p>
+                </div>
+              <?php endif; ?>
 
-              <button type="button" class="btn-app-secondary btn-app-block" disabled aria-disabled="true">+ Tambah target</button>
+              <a href="<?= e(app_url('pages/ibadah.php')) ?>" class="btn-app-secondary btn-app-block">Catat ibadah</a>
             </section>
 
             <!-- Konsistensi 7 Hari + Countdown Ramadan -->
             <section class="dash-card">
               <div class="dash-card-head">
                 <h3 class="dash-card-title">Konsistensi 7 hari</h3>
-                <span class="chip chip-blue">Belum ada data</span>
+                <span class="chip chip-blue"><?= $ibadah !== null ? 'Rata-rata ' . $ibadah['minggu']['rata'] . '%' : 'Belum ada data' ?></span>
               </div>
 
-              <div class="empty-state" style="margin-bottom:12px;">
-                <p class="empty-state-title">Grafik belum tersedia</p>
-                <p class="empty-state-text">Rata-rata konsistensi 7 hari terakhir akan tampil otomatis dari catatan Ibadah Tracker.</p>
-              </div>
+              <?php if ($ibadah !== null): ?>
+                <div style="display:flex; align-items:flex-end; gap:8px; margin-bottom:12px; text-align:center;">
+                  <?php foreach ($ibadah['minggu']['data'] as $d): ?>
+                    <div style="flex:1;" title="<?= $d['persen'] ?>%">
+                      <div style="height:60px; display:flex; align-items:flex-end;">
+                        <div style="width:100%; height:<?= max(4, $d['persen']) ?>%; border-radius:6px; background:var(--app-muted-blue);"></div>
+                      </div>
+                      <div class="event-meta"><?= e(aladhan_short_day_name_id($d['date'])) ?></div>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
 
               <?php if ($ramadanCountdown !== null): ?>
                 <div class="ramadan-strip">
