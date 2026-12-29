@@ -71,7 +71,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <div class="nav-group">
       <div class="nav-group-label">Reminders</div>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>" title="Ramadan Reminder (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/ramadan.php')) ?>" class="nav-item <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>" title="Ramadan Reminder">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -140,7 +140,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <span>Ibadah</span>
   </a>
 
-  <a href="#" class="bottom-nav-item <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>" aria-disabled="true">
+  <a href="<?= e(app_url('pages/ramadan.php')) ?>" class="bottom-nav-item <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>">
     <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
       <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
