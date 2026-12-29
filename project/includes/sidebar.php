@@ -91,7 +91,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
         <span class="nav-label">Profile</span>
       </a>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'settings' ? 'is-active' : '' ?>" title="Settings (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/settings.php')) ?>" class="nav-item <?= $activeMenu === 'settings' ? 'is-active' : '' ?>" title="Settings">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
         </svg>

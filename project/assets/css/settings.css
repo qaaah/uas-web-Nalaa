@@ -1,0 +1,544 @@
+/* ==========================================================================
+   Nalaa — Stylesheet Halaman Settings (Light Beige x Muted Blue)
+   Menggunakan kembali variabel CSS, card, chip, dan tombol existing
+   ========================================================================== */
+
+.set-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.set-col-main,
+.set-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.set-card {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 246, 239, 0.92) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(230, 220, 205, 0.95);
+  box-shadow: 0 10px 28px rgba(31, 53, 82, 0.06),
+              0 2px 8px rgba(201, 162, 90, 0.06),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
+}
+
+/* Angkat stacking context card saat dropdown di dalamnya sedang terbuka */
+.set-card.has-open-dropdown,
+.set-card:has(.set-select.is-open) {
+  z-index: 25;
+}
+
+/* Aksen garis soft gold halus di sisi atas card */
+.set-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 162, 90, 0.55) 50%, transparent 100%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.set-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201, 162, 90, 0.5);
+  box-shadow: 0 16px 36px rgba(31, 53, 82, 0.09),
+              0 4px 12px rgba(201, 162, 90, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.set-card-sub {
+  font-size: 0.82rem;
+  color: var(--app-text-muted);
+  margin-top: -8px;
+  margin-bottom: 16px;
+}
+
+/* Ringkasan Akun di Atas Form */
+.set-account-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 239, 230, 0.95) 0%, rgba(228, 236, 243, 0.65) 100%);
+  border: 1px solid rgba(230, 220, 205, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 12px rgba(31, 53, 82, 0.04);
+  margin-bottom: 18px;
+}
+
+.set-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--app-deep-blue), var(--app-muted-blue));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.set-account-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  line-height: 1.2;
+}
+
+.set-account-email {
+  font-size: 0.82rem;
+  color: var(--app-text-muted);
+  margin-top: 2px;
+}
+
+/* Grid Form */
+.set-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.set-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.set-btn-reset {
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.set-btn-reset:hover {
+  color: var(--app-deep-blue);
+  background-color: var(--warm-beige);
+}
+
+/* Segmented Koreksi Tanggal Hijriah (-2..+2) */
+.set-offset-group {
+  display: inline-grid;
+  grid-template-columns: repeat(5, minmax(46px, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background-color: var(--warm-beige);
+  border: 1px solid var(--border-warm);
+  margin-bottom: 14px;
+}
+
+.set-offset-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.set-offset-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.set-offset-pill:hover {
+  color: var(--app-deep-blue);
+}
+
+.set-offset-pill.is-active {
+  background-color: var(--surface-white);
+  color: var(--app-deep-blue);
+  box-shadow: 0 2px 8px rgba(31, 53, 82, 0.1);
+}
+
+/* Kotak Pratinjau Tanggal Hijriah */
+.set-preview-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(247, 237, 214, 0.62) 0%, rgba(245, 239, 230, 0.85) 100%);
+  border: 1px solid rgba(201, 162, 90, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(201, 162, 90, 0.08);
+  margin-bottom: 16px;
+}
+
+.set-preview-kicker {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  margin-bottom: 4px;
+}
+
+.set-preview-date {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  line-height: 1.25;
+}
+
+.set-preview-sub {
+  font-size: 0.76rem;
+  color: var(--app-text-muted);
+  margin-top: 4px;
+}
+
+/* Toggle Pengingat (Notifikasi) */
+.set-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.set-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(230, 220, 205, 0.7);
+}
+
+.set-toggle-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.set-toggle-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+}
+
+.set-toggle-sub {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  margin-top: 1px;
+}
+
+.set-switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.set-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.set-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: #d7cec0;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.set-slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  bottom: 3px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: transform var(--transition-fast);
+  box-shadow: 0 1px 4px rgba(31, 53, 82, 0.2);
+}
+
+.set-switch input:checked + .set-slider {
+  background-color: var(--app-muted-blue);
+}
+
+.set-switch input:checked + .set-slider::before {
+  transform: translateX(18px);
+}
+
+/* Info Baris Lokasi & Bahasa */
+.set-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.set-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(230, 220, 205, 0.7);
+}
+
+.set-info-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.set-info-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+}
+
+.set-info-val {
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+}
+
+/* Custom Dropdown Metode Jadwal Shalat */
+.set-select {
+  position: relative;
+  width: 100%;
+}
+
+.set-select-trigger {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-body);
+  background: linear-gradient(180deg, #ffffff 0%, #fcfaf6 100%);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 14px;
+  box-shadow: 0 3px 10px rgba(31, 53, 82, 0.05);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.set-select-trigger:hover {
+  border-color: var(--app-muted-blue);
+  box-shadow: 0 6px 14px rgba(31, 53, 82, 0.08);
+}
+
+.set-select-trigger:active {
+  transform: scale(0.99);
+}
+
+.set-select-trigger:focus-visible,
+.set-select.is-open .set-select-trigger {
+  outline: none;
+  border-color: var(--app-muted-blue);
+  box-shadow: 0 0 0 4px rgba(79, 113, 144, 0.14);
+}
+
+.set-select-value {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.set-select-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.set-select-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  line-height: 1.25;
+}
+
+.set-select-sub {
+  font-size: 0.74rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.set-method-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.set-method-badge.is-gold {
+  background-color: var(--gold-tint);
+  color: #8a6520;
+}
+
+.set-method-badge.is-blue {
+  background-color: var(--blue-tint);
+  color: var(--app-deep-blue);
+}
+
+.set-method-badge.is-sage {
+  background-color: #e5f0eb;
+  color: #3a6b56;
+}
+
+.set-select-chevron {
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color var(--transition-fast);
+}
+
+.set-select.is-open .set-select-chevron {
+  transform: rotate(180deg);
+  color: var(--app-deep-blue);
+}
+
+.set-select.is-open {
+  z-index: 50;
+}
+
+.set-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 18px 38px rgba(31, 53, 82, 0.14), 0 4px 12px rgba(201, 162, 90, 0.1);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.set-select.is-open .set-select-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.set-select-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.set-select-option:hover,
+.set-select-option:focus {
+  background-color: var(--warm-beige);
+}
+
+.set-select-option.is-selected {
+  background: linear-gradient(135deg, rgba(228, 236, 243, 0.85) 0%, rgba(245, 239, 230, 0.7) 100%);
+}
+
+.set-select-check {
+  color: var(--app-deep-blue);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.set-select-option.is-selected .set-select-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Animasi tekan tombol */
+.btn-app-primary,
+.btn-app-secondary {
+  box-shadow: 0 6px 16px rgba(31, 53, 82, 0.1);
+  transition: transform var(--transition-fast),
+              box-shadow var(--transition-fast),
+              background-color var(--transition-fast),
+              border-color var(--transition-fast);
+}
+
+.btn-app-primary:hover,
+.btn-app-secondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px rgba(31, 53, 82, 0.14);
+}
+
+.btn-app-primary:active,
+.btn-app-secondary:active,
+.set-offset-pill:active {
+  transform: scale(0.97);
+}
+
+.is-submitting {
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* Responsif */
+@media (max-width: 1100px) {
+  .set-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .set-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .set-offset-group {
+    width: 100%;
+  }
+}
