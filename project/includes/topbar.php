@@ -8,6 +8,7 @@
 $pageTitle = $pageTitle ?? 'Dashboard';
 $topbarUser = current_user();
 $topbarInitial = get_initial($topbarUser['name']);
+$topbarAvatarUrl = current_user_avatar_url();
 ?>
 <!-- Notifikasi melayang & dialog konfirmasi, dipakai semua halaman aplikasi -->
 <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
@@ -37,7 +38,11 @@ $topbarInitial = get_initial($topbarUser['name']);
     </button>
 
     <a class="topbar-avatar" href="<?= e(app_url('pages/profile.php')) ?>" title="<?= e($topbarUser['name']) ?>" aria-label="Buka Profile">
-      <?= e($topbarInitial) ?>
+      <?php if ($topbarAvatarUrl !== null): ?>
+        <img src="<?= e($topbarAvatarUrl) ?>" alt="Foto profil <?= e($topbarUser['name']) ?>">
+      <?php else: ?>
+        <?= e($topbarInitial) ?>
+      <?php endif; ?>
     </a>
   </div>
 </header>

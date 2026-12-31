@@ -17,8 +17,21 @@ const PROFILE_COLLECTION = [
     'qadha_debts', 'qadha_logs', 'qadha_settings',
 ];
 
-function profile_selesai(string $type, string $message): void
+function profile_is_fetch(): bool
 {
+    return strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'fetch';
+}
+
+function profile_selesai(string $type, string $message, array $extra = []): void
+{
+    if (profile_is_fetch()) {
+        $ok = ($type === 'success');
+        if ($ok) {
+            set_flash($type, $message);
+        }
+        json_response(['ok' => $ok, 'message' => $message] + $extra, $ok ? 200 : 400);
+    }
+
     set_flash($type, $message);
     redirect_to(PROFILE_HALAMAN);
 }
@@ -94,32 +107,51 @@ try {
             $file = $_FILES['foto'] ?? null;
             $error = is_array($file) && is_int($file['error'] ?? null) ? $file['error'] : UPLOAD_ERR_NO_FILE;
 
-            if ($error === UPLOAD_ERR_INI_SIZE || ($error === UPLOAD_ERR_OK && $file['size'] > PROFILE_FOTO_MAKS)) {
+            if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || ($error === UPLOAD_ERR_OK && $file['size'] > PROFILE_FOTO_MAKS)) {
                 profile_selesai('error', 'Ukuran foto maksimal 2 MB.');
             }
-            if ($error !== UPLOAD_ERR_OK) {
-                profile_selesai('error', 'Pilih file gambar terlebih dahulu.');
+            if ($error !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($file['tmp_name'] ?? ''))) {
+                error_log('Profile foto: upload gagal, kode error ' . $error);
+                profile_selesai('error', 'Pilih file gambar terlebih dahulu atau upload gagal.');
             }
 
             // Jenis file ditentukan dari isinya, bukan dari nama yang dikirim
-            $info = getimagesize($file['tmp_name']);
-            $ext = PROFILE_FOTO_MIME[$info['mime'] ?? ''] ?? null;
+            $info = @getimagesize($file['tmp_name']);
+            $ext = is_array($info) ? (PROFILE_FOTO_MIME[$info['mime'] ?? ''] ?? null) : null;
             if ($ext === null) {
                 profile_selesai('error', 'Format foto harus JPG, PNG, atau WEBP.');
             }
 
             $dir = dirname(__DIR__) . '/assets/uploads/avatars';
             if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
-                profile_selesai('error', 'Folder foto tidak bisa dibuat.');
+                profile_selesai('error', 'Folder penyimpanan foto tidak bisa dibuat.');
             }
             $nama = (string) $userId . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
-            if (!move_uploaded_file($file['tmp_name'], "{$dir}/{$nama}")) {
-                profile_selesai('error', 'Foto gagal disimpan.');
+            $targetPath = "{$dir}/{$nama}";
+            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+                profile_selesai('error', 'Foto gagal disimpan ke folder server.');
             }
 
-            $users->updateOne(['_id' => $userId], ['$set' => ['foto' => $nama, 'updated_at' => mongo_now()]]);
-            profile_hapus_file_foto($user['foto'] ?? null);
-            profile_selesai('success', 'Foto profil berhasil diperbarui.');
+            $oldFoto = isset($user['foto']) ? (string) $user['foto'] : null;
+             try {
+                $users->updateOne(
+                    ['_id' => $userId],
+                    ['$set' => ['foto' => $nama, 'updated_at' => mongo_now()]]
+                );
+            } catch (\Throwable $e) {
+                // Database gagal: buang file baru, foto lama tidak disentuh
+                profile_hapus_file_foto($nama);
+                throw $e;
+            }
+
+            // Perbarui session & hapus foto lama hanya setelah DB berhasil diperbarui
+            $_SESSION['user_foto'] = $nama;
+            if ($oldFoto !== null && $oldFoto !== '' && basename($oldFoto) !== $nama) {
+                profile_hapus_file_foto($oldFoto);
+            }
+
+            $avatarUrl = app_url('assets/uploads/avatars/' . $nama) . '?v=' . filemtime($targetPath);
+            profile_selesai('success', 'Foto profil berhasil diperbarui.', ['avatar_url' => $avatarUrl]);
             break;
 
         case 'password':

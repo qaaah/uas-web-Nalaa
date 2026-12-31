@@ -12,6 +12,7 @@ $activeMenu = $activeMenu ?? 'dashboard';
 $qadhaBadge = current_user_object_id() ? qadha_sisa(current_user_object_id()) : 0;
 $sidebarUser = current_user();
 $sidebarInitial = get_initial($sidebarUser['name']);
+$sidebarAvatarUrl = current_user_avatar_url();
 ?>
 <!-- Sidebar Desktop & Tablet -->
 <aside class="app-sidebar" aria-label="Navigasi Utama">
@@ -103,7 +104,11 @@ $sidebarInitial = get_initial($sidebarUser['name']);
   <!-- Kartu Ringkas Pengguna & Logout -->
   <div class="sidebar-user">
     <div class="sidebar-user-avatar" title="<?= e($sidebarUser['name']) ?>">
-      <?= e($sidebarInitial) ?>
+      <?php if ($sidebarAvatarUrl !== null): ?>
+        <img src="<?= e($sidebarAvatarUrl) ?>" alt="Foto profil <?= e($sidebarUser['name']) ?>">
+      <?php else: ?>
+        <?= e($sidebarInitial) ?>
+      <?php endif; ?>
     </div>
     <div class="sidebar-user-info">
       <div class="sidebar-user-name"><?= e($sidebarUser['name']) ?></div>
