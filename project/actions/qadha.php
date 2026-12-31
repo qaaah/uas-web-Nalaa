@@ -94,12 +94,6 @@ try {
         ) : null;
         $ok = $hasil !== null && $hasil->getModifiedCount() === 1;
         set_flash($ok ? 'success' : 'error', $ok ? 'Utang dihapus.' : 'Utang tidak ditemukan.');
-    } elseif ($action === 'pengingat') {
-        mongo_collection('qadha_settings')->updateOne(
-            ['userId' => $userId],
-            ['$set' => ['ingatkan_sabtu' => !qadha_pengingat_aktif($userId), 'updated_at' => mongo_now()]],
-            ['upsert' => true]
-        );
     } else {
         set_flash('error', 'Aksi tidak dikenali.');
     }
