@@ -18,7 +18,11 @@ $nama = (string) ($user['name'] ?? current_user()['name']);
 $email = (string) ($user['email'] ?? current_user()['email']);
 $kota = (string) ($user['kota'] ?? '');
 $foto = basename((string) ($user['foto'] ?? ''));
-$adaFoto = $foto !== '' && is_file(dirname(__DIR__) . '/assets/uploads/avatars/' . $foto);
+$fotoPath = dirname(__DIR__) . '/assets/uploads/avatars/' . $foto;
+$adaFoto = $foto !== '' && is_file($fotoPath);
+$fotoUrl = $adaFoto ? app_url('assets/uploads/avatars/' . $foto) . '?v=' . filemtime($fotoPath) : null;
+// Sinkronkan cache session agar sidebar dan topbar selalu sesuai dengan MongoDB
+$_SESSION['user_foto'] = $adaFoto ? $foto : '';
 
 $tanggalDari = static function ($value): ?DateTimeImmutable {
     return $value instanceof \MongoDB\BSON\UTCDateTime
@@ -87,7 +91,7 @@ $pageTitle = 'Profile';
         <section class="dash-card dash-hero pf-hero">
           <div class="pf-identity">
             <?php if ($adaFoto): ?>
-              <img class="pf-avatar" src="<?= e(app_url('assets/uploads/avatars/' . $foto)) ?>" alt="Foto profil">
+              <img class="pf-avatar" src="<?= e($fotoUrl) ?>" alt="Foto profil">
             <?php else: ?>
               <div class="pf-avatar" aria-hidden="true"><?= e(get_initial($nama)) ?></div>
             <?php endif; ?>
@@ -101,7 +105,13 @@ $pageTitle = 'Profile';
                 <span class="chip chip-gold"><?= $streak['sekarang'] ?> hari berturut</span>
               </div>
             </div>
-            <button type="button" class="btn-app-secondary" data-modal-open="modalFoto">Ubah foto</button>
+            <button type="button" class="btn-app-primary pf-upload-btn" data-modal-open="modalFoto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Ganti Foto Profil
+            </button>
           </div>
 
           <div class="pf-stats">
@@ -204,7 +214,9 @@ $pageTitle = 'Profile';
                   <div class="ib-sub">Pengingat qadha <?= $pengingat ? 'aktif' : 'nonaktif' ?></div>
                 </div>
               </a>
-              <button type="button" class="btn-app-secondary btn-app-block" disabled title="Segera hadir">Buka Settings (segera hadir)</button>
+              <a class="btn-app-secondary btn-app-block pf-settings-link" href="<?= e(app_url('pages/settings.php')) ?>">
+                Buka Settings
+              </a>
             </section>
 
             <section class="dash-card">
@@ -221,16 +233,52 @@ $pageTitle = 'Profile';
     </div>
   </div>
 
-  <dialog class="ib-modal" id="modalFoto">
-    <form method="post" action="<?= e(app_url('actions/profile.php')) ?>" enctype="multipart/form-data">
+  <dialog class="ib-modal pf-modal" id="modalFoto" aria-labelledby="modalFotoTitle">
+    <form method="post" action="<?= e(app_url('actions/profile.php')) ?>" enctype="multipart/form-data" id="formFoto">
       <?= $hidden('foto') ?>
-      <h3 class="ib-title">Ubah foto profil</h3>
-      <label class="form-label">JPG, PNG, atau WEBP, maksimal 2 MB
-        <input class="form-control" type="file" name="foto" accept="image/jpeg,image/png,image/webp" required>
+      <div class="pf-modal-head">
+        <h3 class="ib-title" id="modalFotoTitle">Editor Foto Profil</h3>
+        <p class="ib-sub">Pilih gambar, lalu atur posisi dan zoom di dalam lingkaran.</p>
+      </div>
+
+      <!-- Input file tersembunyi (diganti tombol custom modern) -->
+      <input class="pf-file" type="file" id="inputFoto" accept="image/jpeg,image/png,image/webp">
+
+      <label class="pf-pick" for="inputFoto" id="pickFotoLabel">
+        <span class="pf-pick-button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <strong data-pick-text>Ganti Foto Profil</strong>
+        </span>
+        <span class="pf-pick-format">JPG, PNG, atau WEBP</span>
+        <span class="pf-pick-size">Maksimal 2 MB</span>
       </label>
-      <div class="ib-modal-actions">
+
+      <p class="pf-crop-error" data-crop-error role="alert" hidden></p>
+
+      <div class="pf-crop" data-crop hidden>
+        <div class="pf-crop-frame">
+          <canvas id="cropCanvas" width="512" height="512" tabindex="0" aria-label="Pratinjau foto profil. Geser dengan mouse, sentuhan, atau tombol panah untuk mengatur posisi."></canvas>
+        </div>
+        <p class="pf-crop-hint">Geser foto dengan mouse atau sentuhan untuk memposisikan wajah.</p>
+
+        <div class="pf-crop-tools">
+          <label class="pf-zoom-label" for="zoomFoto">Zoom</label>
+          <input type="range" class="pf-zoom-slider" id="zoomFoto" min="1" max="3" step="0.01" value="1">
+          <span class="pf-zoom-val" data-zoom-val>100%</span>
+        </div>
+
+        <div class="pf-crop-subactions">
+          <label class="pf-change-link" for="inputFoto">Pilih foto lain</label>
+          <button type="button" class="pf-reset-btn" data-crop-reset>Reset</button>
+        </div>
+      </div>
+
+      <div class="ib-modal-actions pf-modal-actions">
         <button type="button" class="btn-app-secondary" data-modal-close>Batal</button>
-        <button type="submit" class="btn-app-primary">Simpan foto</button>
+        <button type="submit" class="btn-app-primary" data-save-foto disabled>Simpan Foto</button>
       </div>
     </form>
   </dialog>
@@ -270,6 +318,6 @@ $pageTitle = 'Profile';
     </form>
   </dialog>
 
-  <script src="<?= e(app_url('assets/js/profile.js')) ?>"></script>
+  <script src="<?= e(app_url('assets/js/profile.js')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/js/profile.js')) ?>"></script>
 </body>
 </html>
