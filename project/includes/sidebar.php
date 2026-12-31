@@ -12,6 +12,7 @@ $activeMenu = $activeMenu ?? 'dashboard';
 $qadhaBadge = current_user_object_id() ? qadha_sisa(current_user_object_id()) : 0;
 $sidebarUser = current_user();
 $sidebarInitial = get_initial($sidebarUser['name']);
+$sidebarAvatarUrl = current_user_avatar_url();
 ?>
 <!-- Sidebar Desktop & Tablet -->
 <aside class="app-sidebar" aria-label="Navigasi Utama">
@@ -32,7 +33,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
         <span class="nav-label">Dashboard</span>
       </a>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>" title="Islamic Calendar (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/calendar.php')) ?>" class="nav-item <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>" title="Islamic Calendar">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="17" rx="3"/>
           <path d="M16 2v4M8 2v4M3 9.5h18"/>
@@ -71,7 +72,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <div class="nav-group">
       <div class="nav-group-label">Reminders</div>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>" title="Ramadan Reminder (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/ramadan.php')) ?>" class="nav-item <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>" title="Ramadan Reminder">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -83,7 +84,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <div class="nav-group">
       <div class="nav-group-label">Account</div>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'profile' ? 'is-active' : '' ?>" title="Profile (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/profile.php')) ?>" class="nav-item <?= $activeMenu === 'profile' ? 'is-active' : '' ?>" title="Profile">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="4"/>
           <path d="M4 20a8 8 0 0 1 16 0"/>
@@ -91,7 +92,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
         <span class="nav-label">Profile</span>
       </a>
 
-      <a href="#" class="nav-item is-disabled <?= $activeMenu === 'settings' ? 'is-active' : '' ?>" title="Settings (Segera hadir)" aria-disabled="true">
+      <a href="<?= e(app_url('pages/settings.php')) ?>" class="nav-item <?= $activeMenu === 'settings' ? 'is-active' : '' ?>" title="Settings">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
         </svg>
@@ -103,7 +104,11 @@ $sidebarInitial = get_initial($sidebarUser['name']);
   <!-- Kartu Ringkas Pengguna & Logout -->
   <div class="sidebar-user">
     <div class="sidebar-user-avatar" title="<?= e($sidebarUser['name']) ?>">
-      <?= e($sidebarInitial) ?>
+      <?php if ($sidebarAvatarUrl !== null): ?>
+        <img src="<?= e($sidebarAvatarUrl) ?>" alt="Foto profil <?= e($sidebarUser['name']) ?>">
+      <?php else: ?>
+        <?= e($sidebarInitial) ?>
+      <?php endif; ?>
     </div>
     <div class="sidebar-user-info">
       <div class="sidebar-user-name"><?= e($sidebarUser['name']) ?></div>
@@ -125,7 +130,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <span>Home</span>
   </a>
 
-  <a href="#" class="bottom-nav-item <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>" aria-disabled="true">
+  <a href="<?= e(app_url('pages/calendar.php')) ?>" class="bottom-nav-item <?= $activeMenu === 'calendar' ? 'is-active' : '' ?>">
     <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="3" y="4" width="18" height="17" rx="3"/>
       <path d="M16 2v4M8 2v4M3 9.5h18"/>
@@ -140,7 +145,7 @@ $sidebarInitial = get_initial($sidebarUser['name']);
     <span>Ibadah</span>
   </a>
 
-  <a href="#" class="bottom-nav-item <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>" aria-disabled="true">
+  <a href="<?= e(app_url('pages/ramadan.php')) ?>" class="bottom-nav-item <?= $activeMenu === 'ramadan' ? 'is-active' : '' ?>">
     <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
       <path d="M13.73 21a2 2 0 0 1-3.46 0"/>

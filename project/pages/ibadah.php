@@ -37,7 +37,8 @@ $logs = ibadah_logs(
 $log = $logs[$tanggal] ?? [];
 $selesai = $log['selesai'] ?? [];
 $halaman = (int) ($log['tilawah'] ?? 0);
-$hari = ibadah_hitung($log, $info['puasa'] !== '', $targetTilawah, $modeHaid);
+$kustom = ibadah_item_pada(ibadah_item_kustom($userId), $date);
+$hari = ibadah_hitung($log, $info['puasa'] !== '', $targetTilawah, $modeHaid, $kustom);
 if (isset($logs[$tanggal])) {
     $logs[$tanggal]['persen'] = $hari['persen'];
 }
@@ -107,7 +108,15 @@ $pageTitle = 'Ibadah Tracker';
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <?php foreach ($css as $file): ?>
-  <link rel="stylesheet" href="<?= e(app_url("assets/css/{$file}.css")) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . "/assets/css/{$file}.css")) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/menstrual.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/menstrual.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/ibadah.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/ibadah.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/qadha.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/qadha.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/profile.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/profile.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/style.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
   <?php endforeach; ?>
 </head>
 <body class="app-body">
@@ -151,17 +160,17 @@ $pageTitle = 'Ibadah Tracker';
               </div>
             </div>
 
-            <?php foreach (IBADAH_GRUP as $kunciGrup => $g): ?>
-              <?php $st = $hari['grup'][$kunciGrup]; ?>
+            <?php foreach ($hari['grup'] as $kunciGrup => $st): ?>
+              <?php if ($kunciGrup === 'puasa') { continue; } // digabung dengan bagian Puasa sunnah di bawah ?>
               <div class="ib-group">
                 <div class="ib-group-head">
-                  <h3><?= e($g['label']) ?></h3>
+                  <h3><?= e($st['label']) ?></h3>
                   <span class="chip chip-neutral ib-count"><?= $st['dijeda'] ? 'Dijeda' : e($st['selesai'] . '/' . $st['total']) ?></span>
                 </div>
                 <?php if (!$st['dijeda']): ?>
-                  <?php foreach ($g['item'] as $kunci => $nama): ?>
+                  <?php foreach ($st['item'] as $kunci => $nama): ?>
                     <?php $done = $kunci === 'tilawah' ? $halaman >= $targetTilawah : !empty($selesai[$kunci]); ?>
-                    <div class="ib-row" data-searchable="<?= e(strtolower($nama . ' ' . $g['label'])) ?>">
+                    <div class="ib-row" data-searchable="<?= e(mb_strtolower($nama . ' ' . $st['label'])) ?>">
                       <?= $centang($kunci, $nama, $done) ?>
                       <?php if ($kunci !== 'tilawah'): ?>
                         <span class="ib-name<?= $done ? ' is-done' : '' ?>"><?= e($nama) ?></span>
@@ -187,18 +196,20 @@ $pageTitle = 'Ibadah Tracker';
             <div class="ib-group">
               <div class="ib-group-head">
                 <h3>Puasa sunnah</h3>
-                <?php if ($info['puasa'] === '' || $modeHaid): ?>
-                  <span class="chip chip-neutral">Tidak dihitung hari ini</span>
-                <?php else: ?>
-                  <span class="chip chip-neutral ib-count"><?= !empty($selesai['puasa']) ? '1/1' : '0/1' ?></span>
-                <?php endif; ?>
+                <?php
+                  $puasaKustom = $modeHaid ? [] : ($kustom['puasa'] ?? []);
+                  $puasaHariIni = $info['puasa'] !== '' && !$modeHaid;
+                  $puasaTotal = $hari['grup']['puasa']['total'] ?? (int) $puasaHariIni;
+                  $puasaSelesai = $hari['grup']['puasa']['selesai'] ?? (int) ($puasaHariIni && !empty($selesai['puasa']));
+                ?>
+                <span class="chip chip-neutral ib-count"><?= $puasaTotal > 0 ? $puasaSelesai . '/' . $puasaTotal : 'Tidak dihitung hari ini' ?></span>
               </div>
               <?php if ($info['puasa'] !== '' && !$modeHaid): ?>
                 <div class="ib-row" data-searchable="<?= e(strtolower($info['puasa'])) ?>">
                   <?= $centang('puasa', $info['puasa'], !empty($selesai['puasa'])) ?>
                   <span class="ib-name<?= !empty($selesai['puasa']) ? ' is-done' : '' ?>"><?= e($info['puasa']) ?></span>
                 </div>
-              <?php else: ?>
+              <?php elseif (!$puasaKustom): ?>
                 <?php $besok = ibadah_info_hari($date->modify('+1 day'))['puasa']; ?>
                 <div class="ib-row">
                   <span class="card-icon-badge is-gold" aria-hidden="true"><?= $ikon('bulan') ?></span>
@@ -210,6 +221,12 @@ $pageTitle = 'Ibadah Tracker';
                   </div>
                 </div>
               <?php endif; ?>
+              <?php foreach ($puasaKustom as $kunci => $nama): ?>
+                <div class="ib-row" data-searchable="<?= e(mb_strtolower($nama . ' puasa sunnah')) ?>">
+                  <?= $centang($kunci, $nama, !empty($selesai[$kunci])) ?>
+                  <span class="ib-name<?= !empty($selesai[$kunci]) ? ' is-done' : '' ?>"><?= e($nama) ?></span>
+                </div>
+              <?php endforeach; ?>
             </div>
           </section>
 
@@ -309,10 +326,13 @@ $pageTitle = 'Ibadah Tracker';
             <?php foreach ($targets as $t): ?>
               <?php
                 $sumberLogs = $t['periode'] === 'mingguan' ? $logsMinggu : [$log];
-                $capaian = ibadah_capaian_target($t['sumber'], $sumberLogs);
+                $sumber = $t['sumber'] ?? '';
+                $capaian = ibadah_capaian_target($sumber !== '' ? $sumber : 't_' . $t['_id'], $sumberLogs);
                 $jumlah = max(1, (int) $t['jumlah']);
                 $tercapai = $capaian >= $jumlah;
                 $periode = ucfirst($t['periode']);
+                $satuan = $sumber !== '' ? (IBADAH_SUMBER[$sumber][1] ?? '') : 'hari';
+                $keterangan = $sumber !== '' ? $periode : (IBADAH_KATEGORI[$t['kategori']] ?? '') . ' · ' . $periode;
               ?>
               <div class="ib-target" data-searchable="<?= e(mb_strtolower($t['nama_target'] . ' ' . $periode)) ?>">
                 <div class="ib-grow">
@@ -321,9 +341,9 @@ $pageTitle = 'Ibadah Tracker';
                     <span class="chip <?= $tercapai ? 'chip-blue' : 'chip-neutral' ?>"><?= $tercapai ? 'Tercapai' : e($periode) ?></span>
                   </div>
                   <div class="ib-bar"><span style="width: <?= min(100, (int) round($capaian / $jumlah * 100)) ?>%"></span></div>
-                  <div class="ib-sub">Target <?= $jumlah ?> <?= e(IBADAH_SUMBER[$t['sumber']][1] ?? '') ?> · <?= e($periode) ?> · sekarang <?= $capaian ?>/<?= $jumlah ?></div>
+                  <div class="ib-sub">Target <?= $jumlah ?> <?= e($satuan) ?> · <?= e($keterangan) ?> · sekarang <?= $capaian ?>/<?= $jumlah ?></div>
                 </div>
-                <button type="button" class="ib-icon" data-target-open data-id="<?= e((string) $t['_id']) ?>" data-nama="<?= e($t['nama_target']) ?>" data-sumber="<?= e($t['sumber']) ?>" data-jumlah="<?= $jumlah ?>" data-periode="<?= e($t['periode']) ?>" aria-label="Edit <?= e($t['nama_target']) ?>"><?= $ikon('edit') ?></button>
+                <button type="button" class="ib-icon" data-target-open data-id="<?= e((string) $t['_id']) ?>" data-nama="<?= e($t['nama_target']) ?>" data-sumber="<?= e($sumber) ?>" data-kategori="<?= e($t['kategori'] ?? '') ?>" data-jumlah="<?= $jumlah ?>" data-periode="<?= e($t['periode']) ?>" aria-label="Edit <?= e($t['nama_target']) ?>"><?= $ikon('edit') ?></button>
                 <form method="post" action="<?= e(app_url('actions/ibadah.php')) ?>" data-confirm="Hapus target ini?">
                   <?= $hidden('hapus_target') ?>
                   <input type="hidden" name="id" value="<?= e((string) $t['_id']) ?>">
@@ -341,7 +361,7 @@ $pageTitle = 'Ibadah Tracker';
   </div>
 
   <!-- Modal tambah / edit target -->
-  <dialog class="ib-modal" id="targetModal">
+  <dialog class="ib-modal" id="targetModal" data-batas="<?= e(json_encode(array_map(static fn (array $s): array => ['harian' => $s[2], 'mingguan' => $s[3], 'satuan' => $s[1]], IBADAH_SUMBER))) ?>">
     <form method="post" action="<?= e(app_url('actions/ibadah.php')) ?>">
       <?= $hidden('simpan_target') ?>
       <input type="hidden" name="id">
@@ -349,10 +369,11 @@ $pageTitle = 'Ibadah Tracker';
       <label class="form-label">Nama target
         <input class="form-control" type="text" name="nama_target" maxlength="60" required placeholder="Contoh: Tilawah harian">
       </label>
-      <label class="form-label">Jenis ibadah
-        <select class="form-control" name="sumber">
-          <?php foreach (IBADAH_SUMBER as $kunci => $s): ?>
-            <option value="<?= e($kunci) ?>" data-harian="<?= $s[2] ?>" data-mingguan="<?= $s[3] ?>"><?= e($s[0] . ' (' . $s[1] . ')') ?></option>
+      <input type="hidden" name="sumber">
+      <label class="form-label" data-field-kategori>Jenis ibadah
+        <select class="form-control" name="kategori">
+          <?php foreach (IBADAH_KATEGORI as $kunci => $label): ?>
+            <option value="<?= e($kunci) ?>"><?= e($label) ?></option>
           <?php endforeach; ?>
         </select>
       </label>
@@ -362,7 +383,7 @@ $pageTitle = 'Ibadah Tracker';
           <option value="mingguan">Mingguan</option>
         </select>
       </label>
-      <label class="form-label">Jumlah target
+      <label class="form-label" data-field-jumlah><span data-label-jumlah>Jumlah target</span>
         <input class="form-control" type="number" name="jumlah" min="1" value="1" required>
       </label>
       <div class="ib-modal-actions">

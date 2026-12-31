@@ -66,6 +66,42 @@ function current_user(): array
 }
 
 /**
+ * Mengambil URL foto profil pengguna jika tersedia (di-cache di session agar hemat query)
+ */
+function current_user_avatar_url(): ?string
+{
+    start_secure_session();
+    $userId = current_user_object_id();
+    if ($userId === null) {
+        return null;
+    }
+
+    if (!array_key_exists('user_foto', $_SESSION)) {
+        try {
+            $doc = mongo_collection('users')->findOne(
+                ['_id' => $userId],
+                ['projection' => ['foto' => 1]]
+            );
+            $_SESSION['user_foto'] = is_string($doc['foto'] ?? null) ? $doc['foto'] : '';
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    $foto = basename((string) ($_SESSION['user_foto'] ?? ''));
+    if ($foto === '') {
+        return null;
+    }
+
+    $filePath = dirname(__DIR__) . '/assets/uploads/avatars/' . $foto;
+    if (!is_file($filePath)) {
+        return null;
+    }
+
+    return app_url('assets/uploads/avatars/' . $foto) . '?v=' . filemtime($filePath);
+}
+
+/**
  * Memaksa halaman privat hanya bisa diakses oleh pengguna yang sudah login
  */
 function require_login(): void

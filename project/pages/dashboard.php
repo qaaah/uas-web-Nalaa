@@ -121,7 +121,7 @@ $pageTitle = 'Dashboard';
               </p>
 
               <div class="dash-hero-actions">
-                <a href="#" class="btn-app-primary" aria-disabled="true">Buka kalender</a>
+                <a href="<?= e(app_url('pages/calendar.php')) ?>" class="btn-app-primary">Buka kalender</a>
                 <a href="<?= e(app_url('pages/ibadah.php')) ?>" class="btn-app-secondary">Catat ibadah</a>
               </div>
 
@@ -221,7 +221,7 @@ $pageTitle = 'Dashboard';
               <section class="dash-card">
                 <div class="dash-card-head">
                   <h3 class="dash-card-title">Upcoming Islamic Events</h3>
-                  <a href="#" class="dash-card-link" aria-disabled="true">Kalender &rsaquo;</a>
+                  <a href="<?= e(app_url('pages/calendar.php')) ?>" class="dash-card-link">Kalender &rsaquo;</a>
                 </div>
 
                 <?php if (!empty($upcomingEvents)): ?>

@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Nalaa — Profile (dipakai bersama ibadah.css)
+   ========================================================================== */
+.pf-hero { margin-bottom: 20px; }
+.pf-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; position: relative; z-index: 1; }
+.pf-avatar {
+  width: 88px; height: 88px; flex-shrink: 0; border-radius: 50%; object-fit: cover;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--beige-2); color: var(--app-deep-blue);
+  font: 700 2rem var(--font-display);
+}
+.pf-name { font-family: var(--font-display); font-size: 1.6rem; color: var(--app-deep-blue); overflow-wrap: anywhere; }
+.pf-identity .ib-grow { min-width: 180px; overflow-wrap: anywhere; }
+.pf-chips { margin: 8px 0 0; }
+.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; position: relative; z-index: 1; }
+.pf-stats strong { display: block; font-size: 1.3rem; }
+
+.pf-form { display: flex; flex-direction: column; gap: 12px; margin: 14px 0 10px; }
+.pf-form .form-label { display: block; }
+.pf-form .form-control[readonly] { background: var(--warm-beige); color: var(--app-text-muted); }
+.pf-actions { display: flex; gap: 10px; }
+.pf-actions [hidden] { display: none; }
+.pf-grow { flex: 1; }
+
+.pf-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-warm); }
+.pf-row:last-child { border-bottom: 0; }
+.pf-row + .btn-app-block { margin-top: 12px; }
+.pf-danger { color: #8b4c56; border-color: #ecd3d0; }
+.pf-danger:hover { background: var(--rose-tint); }
+
+/* Tombol Custom Ganti Foto Profil */
+.pf-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  box-shadow: 0 6px 16px rgba(31, 53, 82, 0.14);
+  transition: transform var(--transition-fast),
+              box-shadow var(--transition-fast),
+              background-color var(--transition-fast);
+}
+.pf-upload-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px rgba(31, 53, 82, 0.18);
+}
+.pf-upload-btn:active {
+  transform: scale(0.97);
+}
+
+/* Sembunyikan native input "Choose File" */
+.pf-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Modal Photo Editor */
+.pf-modal {
+  max-width: 440px;
+  width: calc(100% - 32px);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-warm);
+  background: linear-gradient(160deg, #ffffff 0%, #faf6ef 100%);
+  box-shadow: 0 24px 60px rgba(31, 53, 82, 0.22);
+}
+
+.pf-modal-head {
+  margin-bottom: 14px;
+}
+
+.pf-modal-head .ib-title {
+  margin-bottom: 4px;
+}
+
+/* Area Pilih Foto Custom Modern (spesifisitas tinggi agar mengalahkan .ib-modal label) */
+.pf-modal .pf-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 26px 20px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(79, 113, 144, 0.45);
+  background: linear-gradient(135deg, rgba(245, 239, 230, 0.72) 0%, rgba(228, 236, 243, 0.55) 100%);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+              background-color var(--transition-fast),
+              transform var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.pf-modal .pf-pick:hover {
+  border-color: var(--app-deep-blue);
+  background: linear-gradient(135deg, rgba(245, 239, 230, 0.9) 0%, rgba(228, 236, 243, 0.85) 100%);
+  box-shadow: 0 6px 18px rgba(31, 53, 82, 0.08);
+  transform: translateY(-1px);
+}
+
+.pf-modal .pf-pick:active {
+  transform: scale(0.98);
+}
+
+.pf-pick-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-control);
+  background-color: var(--app-muted-blue);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.pf-pick-format {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+  line-height: 1.4;
+}
+
+.pf-pick-size {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--app-text-muted);
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+.pf-modal .pf-pick.is-compact {
+  display: none;
+}
+
+/* Pesan Error Validasi Editor */
+.pf-crop-error {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--color-error-bg);
+  border: 1px solid rgba(184, 84, 80, 0.28);
+  color: var(--color-error);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* Area Crop Lingkaran */
+.pf-crop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pf-crop[hidden] {
+  display: none;
+}
+
+.pf-crop-frame {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--surface-white);
+  box-shadow: 0 0 0 2px rgba(79, 113, 144, 0.45),
+              0 14px 30px rgba(31, 53, 82, 0.16);
+  background: var(--beige-2);
+}
+
+.pf-crop-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.pf-crop-frame canvas:active,
+.pf-crop-frame canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.pf-crop-hint {
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
+/* Slider Zoom */
+.pf-crop-tools {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(245, 239, 230, 0.75);
+  border: 1px solid var(--border-warm);
+}
+
+.pf-modal .pf-zoom-label {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  flex-shrink: 0;
+}
+
+.pf-zoom-slider {
+  flex: 1;
+  accent-color: var(--app-muted-blue);
+  cursor: pointer;
+}
+
+.pf-zoom-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--app-muted-blue);
+  min-width: 40px;
+  text-align: right;
+}
+
+.pf-crop-subactions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pf-modal .pf-change-link,
+.pf-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--app-muted-blue);
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.pf-change-link:hover,
+.pf-reset-btn:hover {
+  color: var(--app-deep-blue);
+  background-color: var(--blue-tint);
+}
+
+.pf-modal-actions {
+  margin-top: 16px;
+}
+
+.pf-modal-actions .btn-app-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pf-modal-actions .is-loading {
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Avatar Gambar di Sidebar & Topbar */
+.sidebar-user-avatar img,
+.topbar-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 560px) {
+  .pf-stats { grid-template-columns: 1fr; }
+  .pf-crop-frame {
+    width: 210px;
+    height: 210px;
+  }
+}
