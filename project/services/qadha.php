@@ -5,7 +5,6 @@
  * Collection:
  * - qadha_debts    : { userId, sumber, jumlah_hari, tanggal_acuan, sumber_pencatatan, deleted_at }
  * - qadha_logs     : { userId, sumber, tanggal, jumlah_hari, deleted_at }
- * - qadha_settings : { userId, ingatkan_sabtu }
  * Utang dari haid saat Ramadan diisi otomatis oleh cycle_sync_qadha().
  */
 require_once dirname(__DIR__) . '/config/mongodb.php';
@@ -150,11 +149,4 @@ function qadha_perkiraan_lunas(int $sisa): ?DateTimeImmutable
     $sabtu = $today->modify('+' . ((6 - (int) $today->format('N') + 7) % 7 ?: 7) . ' days');
 
     return $sabtu->modify('+' . ($sisa - 1) . ' weeks');
-}
-
-function qadha_pengingat_aktif(\MongoDB\BSON\ObjectId $userId): bool
-{
-    $doc = mongo_collection('qadha_settings')->findOne(['userId' => $userId], CYCLE_ARRAY_MAP);
-
-    return (bool) ($doc['ingatkan_sabtu'] ?? true);
 }

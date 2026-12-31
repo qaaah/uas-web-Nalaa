@@ -14,7 +14,7 @@ const PROFILE_FOTO_MAKS = 2 * 1024 * 1024;
 const PROFILE_FOTO_MIME = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 const PROFILE_COLLECTION = [
     'ibadah_logs', 'ibadah_targets', 'menstrual_cycles', 'menstrual_wellness_logs',
-    'qadha_debts', 'qadha_logs', 'qadha_settings',
+    'qadha_debts', 'qadha_logs', 'qadha_settings', 'user_settings',
 ];
 
 function profile_is_fetch(): bool

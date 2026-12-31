@@ -37,7 +37,6 @@ $streak = ibadah_streak($userId);
 $qadha = qadha_summary(qadha_debts($userId), qadha_logs($userId));
 $cycles = cycle_all($userId);
 $siklus = cycle_summary($cycles);
-$pengingat = qadha_pengingat_aktif($userId);
 
 // Perangkat yang sedang dipakai, dibaca dari user agent
 $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
@@ -203,15 +202,6 @@ $pageTitle = 'Profile';
                 <div class="ib-grow">
                   <div class="ib-name">Preferensi siklus</div>
                   <div class="ib-sub">Siklus <?= $siklus['rata_siklus'] ? $siklus['rata_siklus'] . ' hari' : '—' ?> · haid <?= $siklus['rata_haid'] ? $siklus['rata_haid'] . ' hari' : '—' ?></div>
-                </div>
-              </a>
-              <a class="pf-row" href="<?= e(app_url('pages/qadha.php')) ?>">
-                <span class="card-icon-badge is-gold" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </span>
-                <div class="ib-grow">
-                  <div class="ib-name">Notifikasi</div>
-                  <div class="ib-sub">Pengingat qadha <?= $pengingat ? 'aktif' : 'nonaktif' ?></div>
                 </div>
               </a>
               <a class="btn-app-secondary btn-app-block pf-settings-link" href="<?= e(app_url('pages/settings.php')) ?>">

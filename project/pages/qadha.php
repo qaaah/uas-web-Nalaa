@@ -25,7 +25,6 @@ $siklus = cycle_summary($cycles);
 $rekomendasi = qadha_rekomendasi($cycles, $siklus, $logs);
 $ramadan = aladhan_get_ramadan_countdown();
 $lunas = qadha_perkiraan_lunas($ringkas['sisa']);
-$pengingat = qadha_pengingat_aktif($userId);
 $manual = array_filter($debts, static fn (array $d): bool => ($d['sumber_pencatatan'] ?? '') === 'manual');
 
 $sumberAwal = 'Haid';
@@ -79,10 +78,6 @@ $pageTitle = 'Qadha Tracker';
           <div class="form-alert is-visible dash-alert <?= $flash['type'] === 'success' ? 'form-alert-success' : 'form-alert-error' ?>" role="alert">
             <?= e($flash['message']) ?>
           </div>
-        <?php endif; ?>
-
-        <?php if ($pengingat && $ringkas['sisa'] > 0 && $today->format('N') === '6'): ?>
-          <div class="form-alert is-visible dash-alert form-alert-success" role="status">Hari ini Sabtu, jadwal qadha mingguanmu.</div>
         <?php endif; ?>
 
         <div class="dash-grid">
@@ -189,7 +184,7 @@ $pageTitle = 'Qadha Tracker';
             </section>
           </div>
 
-          <!-- Kolom Kanan: catat qadha lalu pengingat -->
+          <!-- Kolom Kanan: catat qadha lalu countdown Ramadan -->
           <div class="dash-col-side">
             <section class="dash-card">
               <h3 class="dash-card-title">Catat qadha</h3>
@@ -244,24 +239,17 @@ $pageTitle = 'Qadha Tracker';
               </div>
             </section>
 
-            <section class="dash-card">
-              <div class="dash-card-head">
-                <h3 class="dash-card-title">Pengingat qadha</h3>
-                <span class="card-icon-badge is-gold" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <?php if ($ramadan !== null): ?>
+              <section class="dash-card ib-ramadan qd-ramadan">
+                <span class="card-icon-badge" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
                 </span>
-              </div>
-              <form method="post" action="<?= e(app_url('actions/qadha.php')) ?>" class="qd-reminder">
-                <?= $hidden('pengingat') ?>
                 <div class="ib-grow">
-                  <div class="ib-name">Ingatkan tiap Sabtu</div>
-                  <div class="ib-sub">Target 1 hari per minggu</div>
+                  <strong><?= $ramadan['is_ramadan'] ? 'Sedang bulan Ramadan' : 'Ramadan ± ' . (int) $ramadan['days_until'] . ' hari lagi' ?></strong>
+                  <p>Tanggal resmi mengikuti penetapan pemerintah.</p>
                 </div>
-                <button type="submit" class="qd-switch<?= $pengingat ? ' is-on' : '' ?>" role="switch" aria-checked="<?= $pengingat ? 'true' : 'false' ?>" aria-label="Ingatkan tiap Sabtu"></button>
-              </form>
-              <p class="ib-sub qd-reminder-note">Pengingat tampil di halaman ini setiap hari Sabtu selama masih ada utang.</p>
-              <button type="button" class="btn-app-secondary btn-app-block" disabled title="Segera hadir">Buka Ramadan Reminder</button>
-            </section>
+              </section>
+            <?php endif; ?>
           </div>
         </div>
       </main>
