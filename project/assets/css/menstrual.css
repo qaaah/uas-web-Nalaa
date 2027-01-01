@@ -1,19 +1,203 @@
 /* ==========================================================================
    Nalaa — Menstrual Cycle (dipakai bersama ibadah.css)
    ========================================================================== */
-.cy-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dusty-rose); }
+.cy-cal-card {
+  position: relative;
+  padding: 24px 26px;
+}
 
-.cy-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0; }
-.cy-dow { text-align: center; padding: 4px 0; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--app-text-muted); }
-.cy-day { position: relative; min-height: 64px; padding: 6px 8px; border: 1px solid var(--border-warm); border-radius: var(--radius-control); background: var(--surface-white); transition: border-color var(--transition-fast); }
-.cy-day:hover { border-color: var(--app-muted-blue); }
-.cy-num { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; font-weight: 700; color: var(--app-deep-blue); }
-.cy-day small { position: absolute; top: 8px; right: 8px; font-size: 0.68rem; color: var(--app-text-muted); }
-.cy-day .cy-dot { position: absolute; left: 10px; bottom: 9px; }
-.cy-day.is-haid { background: var(--rose-tint); border-color: #ecd3d0; }
-.cy-day.is-out { opacity: 0.45; }
-.cy-day.is-selected { border: 1.5px solid #8b4c56; }
-.cy-day.is-today .cy-num { background: var(--app-deep-blue); color: #fff; }
+.cy-cal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cy-month-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.cy-hijri-range {
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+  margin-top: 3px;
+}
+
+.cy-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cy-btn-today {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.84rem;
+}
+
+.cy-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-warm);
+  background-color: var(--surface-white);
+  color: var(--app-deep-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cy-nav-btn:hover {
+  background-color: var(--blue-tint);
+  border-color: var(--app-muted-blue);
+}
+
+.cy-nav-btn:active {
+  transform: scale(0.96);
+}
+
+.cy-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+}
+
+.cy-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cy-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dusty-rose); flex-shrink: 0; }
+.cy-dot.is-today-badge { background: var(--app-deep-blue); }
+.cy-dot.is-selected-ring { background: transparent; border: 1.75px solid #8b4c56; }
+
+.cy-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.cy-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.cy-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 94px;
+  padding: 20px 8px 26px;
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.85);
+  text-align: center;
+  transition: transform var(--transition-fast),
+              border-color var(--transition-fast),
+              background-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.cy-day:hover {
+  transform: translateY(-2px);
+  border-color: var(--dusty-rose);
+  background-color: var(--surface-white);
+  box-shadow: 0 6px 14px rgba(31, 53, 82, 0.06);
+}
+
+.cy-day:focus-visible {
+  outline: 2px solid var(--app-soft-gold);
+  outline-offset: 2px;
+}
+
+.cy-h-day {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #7d5f24;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.cy-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  line-height: 1.1;
+}
+
+.cy-day-bottom {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 8px;
+}
+
+.cy-day.is-haid {
+  background: var(--rose-tint);
+  border-color: rgba(201, 139, 148, 0.55);
+}
+
+.cy-day.is-out { opacity: 0.42; }
+
+.cy-day.is-selected {
+  border: 1.5px solid #8b4c56;
+  box-shadow: 0 6px 16px rgba(139, 76, 86, 0.14);
+}
+
+.cy-day.is-today .cy-num {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 50%;
+  background-color: var(--app-deep-blue);
+  color: #ffffff;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 10px rgba(31, 53, 82, 0.2);
+}
+
+.cy-cal-link {
+  width: 100%;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
 
 .cy-picked { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius-control); background: var(--warm-beige); }
 .cy-picked-date { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--app-deep-blue); }
@@ -55,10 +239,136 @@
 .cy-stepper { display: flex; align-items: center; gap: 10px; }
 .cy-stepper output { min-width: 62px; text-align: center; font-weight: 700; font-size: 0.9rem; }
 
-@media (max-width: 560px) {
-  .cy-day { min-height: 48px; padding: 3px; }
-  .cy-day small { top: auto; bottom: 3px; right: 4px; }
-  .cy-day .cy-dot { left: 5px; bottom: 6px; }
+/* Riwayat Wellness Log */
+.cy-well-history {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-warm);
+}
+
+.cy-well-empty {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: rgba(245, 239, 230, 0.55);
+  border: 1px dashed var(--border-warm);
+}
+
+.cy-well-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.cy-well-item {
+  display: block;
+  padding: 11px 13px;
+  border-radius: var(--radius-control);
+  background: rgba(245, 239, 230, 0.55);
+  border: 1px solid var(--border-warm);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cy-well-item:hover {
+  background: var(--surface-white);
+  border-color: var(--dusty-rose);
+  transform: translateY(-1px);
+}
+
+.cy-well-item.is-current {
+  background: var(--rose-tint);
+  border-color: var(--dusty-rose);
+}
+
+.cy-well-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cy-well-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.cy-well-note {
+  margin-top: 5px;
+  font-size: 0.8rem;
+  color: var(--app-text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .cy-cal-card {
+    padding: 18px 14px;
+  }
+
+  .cy-cal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .cy-month-title {
+    font-size: 1.4rem;
+  }
+
+  .cy-nav-controls {
+    justify-content: space-between;
+  }
+
+  .cy-btn-today {
+    flex: 1;
+  }
+
+  .cy-weekdays,
+  .cy-cal {
+    gap: 4px;
+  }
+
+  .cy-weekdays {
+    font-size: 10px;
+  }
+
+  .cy-day {
+    min-height: 62px;
+    padding: 16px 4px 16px;
+    border-radius: 10px;
+  }
+
+  .cy-num {
+    font-size: 1.05rem;
+  }
+
+  .cy-day.is-today .cy-num {
+    min-width: 26px;
+    height: 26px;
+    font-size: 0.86rem;
+    padding: 0 5px;
+  }
+
+  .cy-h-day {
+    top: 4px;
+    right: 5px;
+    font-size: 8.5px;
+  }
+
+  .cy-day-bottom {
+    left: 2px;
+    right: 2px;
+    bottom: 5px;
+  }
+
   .cy-stats { grid-template-columns: 1fr; }
   .cy-picked-actions { width: 100%; }
 }
