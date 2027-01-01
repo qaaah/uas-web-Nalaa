@@ -48,8 +48,10 @@ try {
         }
 
         if ($error === null) {
-            mongo_collection('qadha_logs')->insertOne([
+            qadha_ensure_migrated($userId);
+            mongo_collection('qadha')->insertOne([
                 'userId' => $userId,
+                'doc_type' => 'log',
                 'sumber' => $sumber,
                 'tanggal' => $date->format('Y-m-d'),
                 'jumlah_hari' => 1,
@@ -60,8 +62,9 @@ try {
         }
         set_flash($error === null ? 'success' : 'error', $error ?? 'Puasa qadha berhasil dicatat.');
     } elseif ($action === 'batal') {
-        $hasil = $id ? mongo_collection('qadha_logs')->updateOne(
-            ['_id' => $id, 'userId' => $userId, 'deleted_at' => null],
+        qadha_ensure_migrated($userId);
+        $hasil = $id ? mongo_collection('qadha')->updateOne(
+            ['_id' => $id, 'userId' => $userId, 'doc_type' => 'log', 'deleted_at' => null],
             ['$set' => ['deleted_at' => mongo_now()]]
         ) : null;
         $ok = $hasil !== null && $hasil->getModifiedCount() === 1;
@@ -74,8 +77,10 @@ try {
         } elseif ($date === null || $date->format('Y-m-d') > $today) {
             set_flash('error', 'Tanggal catatan harus hari ini atau sebelumnya.');
         } else {
-            mongo_collection('qadha_debts')->insertOne([
+            qadha_ensure_migrated($userId);
+            mongo_collection('qadha')->insertOne([
                 'userId' => $userId,
+                'doc_type' => 'debt',
                 'sumber' => $sumber,
                 'jumlah_hari' => $jumlah,
                 'tanggal_acuan' => $date->format('Y-m-d'),
@@ -88,8 +93,9 @@ try {
         }
     } elseif ($action === 'hapus_utang') {
         // Hanya utang manual; utang otomatis mengikuti catatan di Menstrual Cycle
-        $hasil = $id ? mongo_collection('qadha_debts')->updateOne(
-            ['_id' => $id, 'userId' => $userId, 'sumber_pencatatan' => 'manual', 'deleted_at' => null],
+        qadha_ensure_migrated($userId);
+        $hasil = $id ? mongo_collection('qadha')->updateOne(
+            ['_id' => $id, 'userId' => $userId, 'doc_type' => 'debt', 'sumber_pencatatan' => 'manual', 'deleted_at' => null],
             ['$set' => ['deleted_at' => mongo_now()]]
         ) : null;
         $ok = $hasil !== null && $hasil->getModifiedCount() === 1;

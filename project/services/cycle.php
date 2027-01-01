@@ -50,11 +50,48 @@ function cycle_end(array $c): string
     return min(aladhan_jakarta_now(), $batas)->format('Y-m-d');
 }
 
+/**
+ * Migrasi aman satu kali dari `menstrual_cycles` dan `menstrual_wellness_logs` ke `menstrual`.
+ * Tidak menimpa data baru jika user sudah memiliki dokumen di `menstrual`.
+ */
+function cycle_ensure_migrated(\MongoDB\BSON\ObjectId $userId): void
+{
+    static $done = [];
+    $key = (string) $userId;
+    if (isset($done[$key])) {
+        return;
+    }
+    $done[$key] = true;
+
+    $usersCol = mongo_collection('users');
+    if ($usersCol->countDocuments(['_id' => $userId, 'migrated_modules.menstrual' => true], ['limit' => 1]) > 0) {
+        return;
+    }
+
+    $col = mongo_collection('menstrual');
+    foreach (mongo_collection('menstrual_cycles')->find(['userId' => $userId], CYCLE_ARRAY_MAP) as $doc) {
+        $id = $doc['_id'];
+        unset($doc['_id']);
+        $doc['doc_type'] = 'cycle';
+        $col->updateOne(['_id' => $id], ['$setOnInsert' => $doc], ['upsert' => true]);
+    }
+
+    foreach (mongo_collection('menstrual_wellness_logs')->find(['userId' => $userId], CYCLE_ARRAY_MAP) as $doc) {
+        $id = $doc['_id'];
+        unset($doc['_id']);
+        $doc['doc_type'] = 'wellness';
+        $col->updateOne(['_id' => $id], ['$setOnInsert' => $doc], ['upsert' => true]);
+    }
+
+    $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.menstrual' => true]]);
+}
+
 /** Semua catatan haid milik pengguna, urut dari yang paling lama */
 function cycle_all(\MongoDB\BSON\ObjectId $userId): array
 {
-    return mongo_collection('menstrual_cycles')->find(
-        ['userId' => $userId, 'deleted_at' => null],
+    cycle_ensure_migrated($userId);
+    return mongo_collection('menstrual')->find(
+        ['userId' => $userId, 'doc_type' => 'cycle', 'deleted_at' => null],
         ['sort' => ['tanggal_mulai' => 1]] + CYCLE_ARRAY_MAP
     )->toArray();
 }
@@ -152,8 +189,11 @@ function cycle_ramadan(array $c): array
  */
 function cycle_sync_qadha(\MongoDB\BSON\ObjectId $userId): void
 {
-    $col = mongo_collection('qadha_debts');
-    $filter = ['userId' => $userId, 'sumber_pencatatan' => 'menstrual_ramadhan', 'deleted_at' => null];
+    if (function_exists('qadha_ensure_migrated')) {
+        qadha_ensure_migrated($userId);
+    }
+    $col = mongo_collection('qadha');
+    $filter = ['userId' => $userId, 'doc_type' => 'debt', 'sumber_pencatatan' => 'menstrual_ramadhan', 'deleted_at' => null];
     $hariHaid = [];
 
     foreach (cycle_all($userId) as $c) {
@@ -178,6 +218,7 @@ function cycle_sync_qadha(\MongoDB\BSON\ObjectId $userId): void
         }
         $col->insertOne([
             'userId' => $userId,
+            'doc_type' => 'debt',
             'sumber' => 'Haid',
             'jumlah_hari' => 1,
             'tanggal_acuan' => $ymd,

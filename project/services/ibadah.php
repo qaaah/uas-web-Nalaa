@@ -70,12 +70,57 @@ function ibadah_info_hari(DateTimeImmutable $date): array
     return ['hijri' => $hijri, 'puasa' => implode(' & ', $labels)];
 }
 
+/**
+ * Migrasi aman satu kali dari `ibadah_targets` dan `ibadah_logs` ke collection `ibadah`.
+ * Tidak menimpa data baru jika user sudah memiliki dokumen di `ibadah`.
+ */
+function ibadah_ensure_migrated(\MongoDB\BSON\ObjectId $userId): void
+{
+    static $done = [];
+    $key = (string) $userId;
+    if (isset($done[$key])) {
+        return;
+    }
+    $done[$key] = true;
+
+    $usersCol = mongo_collection('users');
+    if ($usersCol->countDocuments(['_id' => $userId, 'migrated_modules.ibadah' => true], ['limit' => 1]) > 0) {
+        return;
+    }
+
+    $col = mongo_collection('ibadah');
+    foreach (mongo_collection('ibadah_targets')->find(['userId' => $userId], IBADAH_ARRAY_MAP) as $doc) {
+        $id = $doc['_id'];
+        unset($doc['_id']);
+        $doc['doc_type'] = 'target';
+        $col->updateOne(
+            ['_id' => $id],
+            ['$setOnInsert' => $doc],
+            ['upsert' => true]
+        );
+    }
+
+    foreach (mongo_collection('ibadah_logs')->find(['userId' => $userId], IBADAH_ARRAY_MAP) as $doc) {
+        $id = $doc['_id'];
+        unset($doc['_id']);
+        $doc['doc_type'] = 'log';
+        $col->updateOne(
+            ['_id' => $id],
+            ['$setOnInsert' => $doc],
+            ['upsert' => true]
+        );
+    }
+
+    $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.ibadah' => true]]);
+}
+
 /** Buat 4 target contoh saat pengguna pertama kali membuka tracker */
 function ibadah_seed_target(\MongoDB\BSON\ObjectId $userId): void
 {
-    $col = mongo_collection('ibadah_targets');
+    ibadah_ensure_migrated($userId);
+    $col = mongo_collection('ibadah');
 
-    if ($col->countDocuments(['userId' => $userId, 'sumber' => ['$exists' => true]]) > 0) {
+    if ($col->countDocuments(['userId' => $userId, 'doc_type' => 'target', 'sumber' => ['$exists' => true]]) > 0) {
         return;
     }
 
@@ -89,6 +134,7 @@ function ibadah_seed_target(\MongoDB\BSON\ObjectId $userId): void
     foreach ($awal as [$nama, $sumber, $jumlah, $periode]) {
         $col->insertOne([
             'userId' => $userId,
+            'doc_type' => 'target',
             'nama_target' => $nama,
             'sumber' => $sumber,
             'jumlah' => $jumlah,
@@ -102,8 +148,9 @@ function ibadah_seed_target(\MongoDB\BSON\ObjectId $userId): void
 
 function ibadah_daftar_target(\MongoDB\BSON\ObjectId $userId): array
 {
-    return mongo_collection('ibadah_targets')->find(
-        ['userId' => $userId, 'deleted_at' => null, '$or' => [
+    ibadah_ensure_migrated($userId);
+    return mongo_collection('ibadah')->find(
+        ['userId' => $userId, 'doc_type' => 'target', 'deleted_at' => null, '$or' => [
             ['sumber' => ['$exists' => true]],
             ['kategori' => ['$exists' => true]],
         ]],
@@ -126,8 +173,9 @@ function ibadah_target_tilawah(array $targets): int
 /** Semua target buatan pengguna, termasuk yang sudah dihapus (untuk riwayat) */
 function ibadah_item_kustom(\MongoDB\BSON\ObjectId $userId): array
 {
-    return mongo_collection('ibadah_targets')->find(
-        ['userId' => $userId, 'kategori' => ['$exists' => true]],
+    ibadah_ensure_migrated($userId);
+    return mongo_collection('ibadah')->find(
+        ['userId' => $userId, 'doc_type' => 'target', 'kategori' => ['$exists' => true]],
         ['sort' => ['created_at' => 1, '_id' => 1]] + IBADAH_ARRAY_MAP
     )->toArray();
 }
@@ -156,8 +204,9 @@ function ibadah_item_pada(array $semua, DateTimeImmutable $date): array
 /** Ambil log dalam rentang tanggal, dikunci per tanggal */
 function ibadah_logs(\MongoDB\BSON\ObjectId $userId, string $dari, string $sampai): array
 {
-    $cursor = mongo_collection('ibadah_logs')->find(
-        ['userId' => $userId, 'tanggal' => ['$gte' => $dari, '$lte' => $sampai]],
+    ibadah_ensure_migrated($userId);
+    $cursor = mongo_collection('ibadah')->find(
+        ['userId' => $userId, 'doc_type' => 'log', 'tanggal' => ['$gte' => $dari, '$lte' => $sampai]],
         IBADAH_ARRAY_MAP
     );
 
@@ -228,10 +277,11 @@ function ibadah_hitung(array $log, bool $adaPuasa, int $targetTilawah, bool $mod
 /** Simpan satu perubahan checklist lalu perbarui ringkasan persen hari itu */
 function ibadah_simpan(\MongoDB\BSON\ObjectId $userId, DateTimeImmutable $date, array $perubahan): void
 {
+    ibadah_ensure_migrated($userId);
     $modeHaid = cycle_is_haid($userId, $date);
-    $col = mongo_collection('ibadah_logs');
+    $col = mongo_collection('ibadah');
     $tanggal = $date->format('Y-m-d');
-    $filter = ['userId' => $userId, 'tanggal' => $tanggal];
+    $filter = ['userId' => $userId, 'doc_type' => 'log', 'tanggal' => $tanggal];
 
     $col->updateOne(
         $filter,

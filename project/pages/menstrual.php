@@ -40,10 +40,11 @@ $log = [];
 $wellnessHistory = [];
 $wellnessError = false;
 try {
-    $wellnessCol = mongo_collection('menstrual_wellness_logs');
-    $log = $wellnessCol->findOne(['userId' => $userId, 'tanggal' => $tanggal], CYCLE_ARRAY_MAP) ?? [];
+    cycle_ensure_migrated($userId);
+    $wellnessCol = mongo_collection('menstrual');
+    $log = $wellnessCol->findOne(['userId' => $userId, 'doc_type' => 'wellness', 'tanggal' => $tanggal], CYCLE_ARRAY_MAP) ?? [];
     $wellnessHistory = $wellnessCol->find(
-        ['userId' => $userId],
+        ['userId' => $userId, 'doc_type' => 'wellness'],
         ['sort' => ['tanggal' => -1], 'limit' => 10] + CYCLE_ARRAY_MAP
     )->toArray();
 } catch (\Throwable $e) {

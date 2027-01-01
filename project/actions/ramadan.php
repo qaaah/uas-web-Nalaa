@@ -36,13 +36,55 @@ if ($ramadanYear === false || $ramadanYear === null || $ramadanYear < 1400 || $r
 }
 
 /**
- * Ambil atau buat kerangka default dokumen ramadan_plans di memory.
+ * Migrasi aman satu kali dari `ramadan_plans` dan `ramadan_fasting_logs` ke collection `ramadan`.
+ * Tidak menimpa data baru jika user sudah memiliki dokumen di `ramadan`.
+ */
+function ramadan_ensure_migrated(\MongoDB\BSON\ObjectId $userId): void
+{
+    static $done = [];
+    $key = (string) $userId;
+    if (isset($done[$key])) {
+        return;
+    }
+    $done[$key] = true;
+
+    $usersCol = mongo_collection('users');
+    if ($usersCol->countDocuments(['_id' => $userId, 'migrated_modules.ramadan' => true], ['limit' => 1]) > 0) {
+        return;
+    }
+
+    $col = mongo_collection('ramadan');
+    foreach (mongo_collection('ramadan_plans')->find(['userId' => $userId]) as $doc) {
+        $arr = json_decode(json_encode($doc), true) ?: [];
+        $id = $doc['_id'];
+        unset($arr['_id']);
+        $arr['userId'] = $userId;
+        $arr['doc_type'] = 'plan';
+        $col->updateOne(['_id' => $id], ['$setOnInsert' => $arr], ['upsert' => true]);
+    }
+
+    foreach (mongo_collection('ramadan_fasting_logs')->find(['userId' => $userId]) as $doc) {
+        $arr = json_decode(json_encode($doc), true) ?: [];
+        $id = $doc['_id'];
+        unset($arr['_id']);
+        $arr['userId'] = $userId;
+        $arr['doc_type'] = 'log';
+        $col->updateOne(['_id' => $id], ['$setOnInsert' => $arr], ['upsert' => true]);
+    }
+
+    $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.ramadan' => true]]);
+}
+
+/**
+ * Ambil atau buat kerangka default dokumen ramadan (doc_type: plan) di memory.
  */
 function ramadan_get_or_init_plan(\MongoDB\BSON\ObjectId $userId, int $ramadanYear): array
 {
-    $plans = mongo_collection('ramadan_plans');
+    ramadan_ensure_migrated($userId);
+    $plans = mongo_collection('ramadan');
     $doc = $plans->findOne([
         'userId' => $userId,
+        'doc_type' => 'plan',
         'ramadan_year' => $ramadanYear,
     ]);
 
@@ -83,8 +125,10 @@ function ramadan_get_or_init_plan(\MongoDB\BSON\ObjectId $userId, int $ramadanYe
 }
 
 try {
-    $plansCol = mongo_collection('ramadan_plans');
-    $logsCol = mongo_collection('ramadan_fasting_logs');
+    ramadan_ensure_migrated($userId);
+    $ramadanCol = mongo_collection('ramadan');
+    $plansCol = $ramadanCol;
+    $logsCol = $ramadanCol;
 
     switch ($action) {
         case 'save_plan':
@@ -106,7 +150,7 @@ try {
 
             $existing = ramadan_get_or_init_plan($userId, $ramadanYear);
             $plansCol->updateOne(
-                ['userId' => $userId, 'ramadan_year' => $ramadanYear],
+                ['userId' => $userId, 'doc_type' => 'plan', 'ramadan_year' => $ramadanYear],
                 [
                     '$set' => [
                         'city' => $city,
@@ -142,7 +186,7 @@ try {
             }
 
             $plansCol->updateOne(
-                ['userId' => $userId, 'ramadan_year' => $ramadanYear],
+                ['userId' => $userId, 'doc_type' => 'plan', 'ramadan_year' => $ramadanYear],
                 [
                     '$set' => [
                         'city' => $existing['city'],
@@ -185,7 +229,7 @@ try {
             ];
 
             $plansCol->updateOne(
-                ['userId' => $userId, 'ramadan_year' => $ramadanYear],
+                ['userId' => $userId, 'doc_type' => 'plan', 'ramadan_year' => $ramadanYear],
                 [
                     '$set' => [
                         'city' => $existing['city'],
@@ -220,7 +264,7 @@ try {
             ));
 
             $plansCol->updateOne(
-                ['userId' => $userId, 'ramadan_year' => $ramadanYear],
+                ['userId' => $userId, 'doc_type' => 'plan', 'ramadan_year' => $ramadanYear],
                 [
                     '$set' => [
                         'targets' => $filtered,
@@ -275,6 +319,7 @@ try {
             $logsCol->updateOne(
                 [
                     'userId' => $userId,
+                    'doc_type' => 'log',
                     'ramadan_year' => $ramadanYear,
                     'day_number' => $dayNumber,
                 ],
@@ -306,6 +351,7 @@ try {
             $result = $logsCol->deleteOne([
                 '_id' => $logId,
                 'userId' => $userId,
+                'doc_type' => 'log',
             ]);
 
             if ($result->getDeletedCount() > 0) {

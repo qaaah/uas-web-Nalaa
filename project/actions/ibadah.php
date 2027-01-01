@@ -75,15 +75,16 @@ try {
         } elseif ($jumlah < 1 || $jumlah > $maks) {
             set_flash('error', "Jumlah untuk pilihan ini harus antara 1 dan {$maks}.");
         } else {
-            $col = mongo_collection('ibadah_targets');
+            ibadah_ensure_migrated($userId);
+            $col = mongo_collection('ibadah');
             $data = ['nama_target' => $nama, 'jumlah' => $jumlah, 'periode' => $periode, 'updated_at' => mongo_now()] + $jenis;
 
             if ($id === '') {
-                $col->insertOne($data + ['userId' => $userId, 'deleted_at' => null, 'created_at' => mongo_now()]);
+                $col->insertOne($data + ['userId' => $userId, 'doc_type' => 'target', 'deleted_at' => null, 'created_at' => mongo_now()]);
                 set_flash('success', 'Target berhasil ditambahkan.');
             } else {
                 $oid = mongo_object_id($id);
-                $filter = ['_id' => $oid, 'userId' => $userId, 'deleted_at' => null, array_key_first($jenis) => ['$exists' => true]];
+                $filter = ['_id' => $oid, 'userId' => $userId, 'doc_type' => 'target', 'deleted_at' => null, array_key_first($jenis) => ['$exists' => true]];
                 $hasil = $oid ? $col->updateOne($filter, ['$set' => $data]) : null;
                 $ok = $hasil !== null && $hasil->getMatchedCount() === 1;
                 set_flash($ok ? 'success' : 'error', $ok ? 'Target berhasil diperbarui.' : 'Target tidak ditemukan.');
@@ -92,9 +93,10 @@ try {
             ibadah_simpan($userId, aladhan_jakarta_now(), []);
         }
     } elseif ($action === 'hapus_target') {
+        ibadah_ensure_migrated($userId);
         $oid = mongo_object_id((string) ($_POST['id'] ?? '') ?: '-');
-        $hasil = $oid ? mongo_collection('ibadah_targets')->updateOne(
-            ['_id' => $oid, 'userId' => $userId, 'deleted_at' => null],
+        $hasil = $oid ? mongo_collection('ibadah')->updateOne(
+            ['_id' => $oid, 'userId' => $userId, 'doc_type' => 'target', 'deleted_at' => null],
             ['$set' => ['deleted_at' => mongo_now()]]
         ) : null;
         $ok = $hasil !== null && $hasil->getModifiedCount() === 1;

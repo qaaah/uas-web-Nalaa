@@ -1,8 +1,8 @@
 <?php
 /**
  * Backend Handler Fitur Settings Nalaa
- * Mengelola pengaturan akun (nama, email, kota, password) pada collection `users`
- * serta preferensi kalender & notifikasi pada collection `user_settings`.
+ * Mengelola pengaturan akun (nama, email, kota, password) dan preferensi
+ * kalender & notifikasi pada collection `users` (sub-objek `settings`).
  *
  * Keamanan:
  * - Wajib login (require_login)
@@ -35,7 +35,6 @@ $action = trim((string) ($_POST['action'] ?? ''));
 
 try {
     $usersCol = mongo_collection('users');
-    $settingsCol = mongo_collection('user_settings');
 
     $user = $usersCol->findOne(['_id' => $userId]);
     if ($user === null) {
@@ -149,24 +148,30 @@ try {
                 ? $methodRaw
                 : 20;
 
-            $settingsCol->updateOne(
-                ['userId' => $userId],
+            $existingSettings = is_array($user['settings'] ?? null) || is_object($user['settings'] ?? null)
+                ? (array) $user['settings']
+                : [];
+
+            $usersCol->updateOne(
+                ['_id' => $userId],
                 [
                     '$set' => [
-                        'hijri_offset' => $hijriOffset,
-                        'prayer_method' => $prayerMethod,
-                        'language' => 'id',
+                        'settings' => array_merge([
+                            'hijri_offset' => 0,
+                            'prayer_method' => 20,
+                            'language' => 'id',
+                            'notif_ibadah_harian' => true,
+                            'notif_ramadan' => true,
+                            'notif_puasa_sunnah' => true,
+                            'notif_siklus' => true,
+                        ], $existingSettings, [
+                            'hijri_offset' => $hijriOffset,
+                            'prayer_method' => $prayerMethod,
+                            'language' => 'id',
+                        ]),
                         'updated_at' => mongo_now(),
                     ],
-                    '$setOnInsert' => [
-                        'notif_ibadah_harian' => true,
-                        'notif_ramadan' => true,
-                        'notif_puasa_sunnah' => true,
-                        'notif_siklus' => true,
-                        'created_at' => mongo_now(),
-                    ],
-                ],
-                ['upsert' => true]
+                ]
             );
 
             set_flash('success', 'Preferensi kalender Hijriah berhasil disimpan.');
@@ -178,29 +183,36 @@ try {
             $notifPuasa = isset($_POST['notif_puasa_sunnah']);
             $notifSiklus = isset($_POST['notif_siklus']);
 
-            $settingsCol->updateOne(
-                ['userId' => $userId],
+            $existingSettings = is_array($user['settings'] ?? null) || is_object($user['settings'] ?? null)
+                ? (array) $user['settings']
+                : [];
+
+            $usersCol->updateOne(
+                ['_id' => $userId],
                 [
                     '$set' => [
-                        'notif_ibadah_harian' => $notifIbadah,
-                        'notif_ramadan' => $notifRamadan,
-                        'notif_puasa_sunnah' => $notifPuasa,
-                        'notif_siklus' => $notifSiklus,
+                        'settings' => array_merge([
+                            'hijri_offset' => 0,
+                            'prayer_method' => 20,
+                            'language' => 'id',
+                            'notif_ibadah_harian' => true,
+                            'notif_ramadan' => true,
+                            'notif_puasa_sunnah' => true,
+                            'notif_siklus' => true,
+                        ], $existingSettings, [
+                            'notif_ibadah_harian' => $notifIbadah,
+                            'notif_ramadan' => $notifRamadan,
+                            'notif_puasa_sunnah' => $notifPuasa,
+                            'notif_siklus' => $notifSiklus,
+                        ]),
                         'updated_at' => mongo_now(),
                     ],
-                    '$setOnInsert' => [
-                        'hijri_offset' => 0,
-                        'prayer_method' => 20,
-                        'language' => 'id',
-                        'created_at' => mongo_now(),
-                    ],
-                ],
-                ['upsert' => true]
+                ]
             );
 
-            // Sinkronisasi ringan ke ramadan_plans jika pengguna sudah memiliki dokumen rencana Ramadan
-            mongo_collection('ramadan_plans')->updateMany(
-                ['userId' => $userId],
+            // Sinkronisasi ringan ke collection `ramadan` (doc_type: plan) jika pengguna sudah memiliki dokumen rencana Ramadan
+            mongo_collection('ramadan')->updateMany(
+                ['userId' => $userId, 'doc_type' => 'plan'],
                 [
                     '$set' => [
                         'reminders.countdown' => $notifRamadan,
