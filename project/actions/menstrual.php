@@ -55,13 +55,14 @@ function simpan_haid(\MongoDB\BSON\ObjectId $userId, ?array $lama, string $mulai
         }
     }
 
-    $col = mongo_collection('menstrual_cycles');
+    cycle_ensure_migrated($userId);
+    $col = mongo_collection('menstrual');
     $data['updated_at'] = mongo_now();
 
     if ($lama === null) {
-        $col->insertOne($data + ['userId' => $userId, 'deleted_at' => null, 'created_at' => mongo_now()]);
+        $col->insertOne($data + ['userId' => $userId, 'doc_type' => 'cycle', 'deleted_at' => null, 'created_at' => mongo_now()]);
     } else {
-        $col->updateOne(['_id' => $lama['_id'], 'userId' => $userId], ['$set' => $data]);
+        $col->updateOne(['_id' => $lama['_id'], 'userId' => $userId, 'doc_type' => 'cycle'], ['$set' => $data]);
     }
 
     return null;
@@ -84,8 +85,8 @@ try {
 
         if ($action === 'hapus_haid') {
             if ($lama !== null) {
-                mongo_collection('menstrual_cycles')->updateOne(
-                    ['_id' => $lama['_id'], 'userId' => $userId],
+                mongo_collection('menstrual')->updateOne(
+                    ['_id' => $lama['_id'], 'userId' => $userId, 'doc_type' => 'cycle'],
                     ['$set' => ['deleted_at' => mongo_now()]]
                 );
                 $error = null;
@@ -123,8 +124,9 @@ try {
         $mood = (string) ($_POST['suasana_hati'] ?? '');
         $gejala = is_array($_POST['gejala'] ?? null) ? $_POST['gejala'] : [];
 
-        mongo_collection('menstrual_wellness_logs')->updateOne(
-            ['userId' => $userId, 'tanggal' => $tanggal],
+        cycle_ensure_migrated($userId);
+        mongo_collection('menstrual')->updateOne(
+            ['userId' => $userId, 'doc_type' => 'wellness', 'tanggal' => $tanggal],
             [
                 '$set' => [
                     'suasana_hati' => in_array($mood, CYCLE_MOOD, true) ? $mood : '',

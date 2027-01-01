@@ -49,8 +49,33 @@ $logs = [];
 $dbError = false;
 
 try {
-    $planDoc = mongo_collection('ramadan_plans')->findOne([
+    $usersCol = mongo_collection('users');
+    $ramadanCol = mongo_collection('ramadan');
+
+    // Migrasi aman satu kali dari `ramadan_plans` dan `ramadan_fasting_logs` (tahan gagal sebagian)
+    if ($usersCol->countDocuments(['_id' => $userId, 'migrated_modules.ramadan' => true], ['limit' => 1]) === 0) {
+        foreach (mongo_collection('ramadan_plans')->find(['userId' => $userId]) as $legacyPlan) {
+            $arr = json_decode(json_encode($legacyPlan), true) ?: [];
+            $id = $legacyPlan['_id'];
+            unset($arr['_id']);
+            $arr['userId'] = $userId;
+            $arr['doc_type'] = 'plan';
+            $ramadanCol->updateOne(['_id' => $id], ['$setOnInsert' => $arr], ['upsert' => true]);
+        }
+        foreach (mongo_collection('ramadan_fasting_logs')->find(['userId' => $userId]) as $legacyLog) {
+            $arr = json_decode(json_encode($legacyLog), true) ?: [];
+            $id = $legacyLog['_id'];
+            unset($arr['_id']);
+            $arr['userId'] = $userId;
+            $arr['doc_type'] = 'log';
+            $ramadanCol->updateOne(['_id' => $id], ['$setOnInsert' => $arr], ['upsert' => true]);
+        }
+        $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.ramadan' => true]]);
+    }
+
+    $planDoc = $ramadanCol->findOne([
         'userId' => $userId,
+        'doc_type' => 'plan',
         'ramadan_year' => $ramadanYear,
     ]);
 
@@ -69,8 +94,8 @@ try {
         ];
     }
 
-    $cursor = mongo_collection('ramadan_fasting_logs')->find(
-        ['userId' => $userId, 'ramadan_year' => $ramadanYear],
+    $cursor = $ramadanCol->find(
+        ['userId' => $userId, 'doc_type' => 'log', 'ramadan_year' => $ramadanYear],
         ['sort' => ['day_number' => -1]]
     );
 

@@ -36,7 +36,8 @@ $prefs = [
 $dbError = false;
 
 try {
-    $userDoc = mongo_collection('users')->findOne(['_id' => $userId]);
+    $usersCol = mongo_collection('users');
+    $userDoc = $usersCol->findOne(['_id' => $userId]);
     if ($userDoc !== null) {
         $account['name'] = (string) ($userDoc['name'] ?? $sessionUser['name']);
         $account['email'] = (string) ($userDoc['email'] ?? $sessionUser['email']);
@@ -45,17 +46,40 @@ try {
         $foto = basename((string) ($userDoc['foto'] ?? ''));
         $fotoPath = dirname(__DIR__) . '/assets/uploads/avatars/' . $foto;
         $_SESSION['user_foto'] = ($foto !== '' && is_file($fotoPath)) ? $foto : '';
-    }
 
-    $prefDoc = mongo_collection('user_settings')->findOne(['userId' => $userId]);
-    if ($prefDoc !== null) {
-        $prefs['hijri_offset'] = max(-2, min(2, (int) ($prefDoc['hijri_offset'] ?? 0)));
-        $prefs['prayer_method'] = (int) ($prefDoc['prayer_method'] ?? 20);
-        $prefs['language'] = (string) ($prefDoc['language'] ?? 'id');
-        $prefs['notif_ibadah_harian'] = (bool) ($prefDoc['notif_ibadah_harian'] ?? true);
-        $prefs['notif_ramadan'] = (bool) ($prefDoc['notif_ramadan'] ?? true);
-        $prefs['notif_puasa_sunnah'] = (bool) ($prefDoc['notif_puasa_sunnah'] ?? true);
-        $prefs['notif_siklus'] = (bool) ($prefDoc['notif_siklus'] ?? true);
+        $userSettings = $userDoc['settings'] ?? null;
+
+        // Migrasi aman satu kali dari collection lama `user_settings` jika `users.settings` belum ada
+        if ($userSettings === null) {
+            $legacyDoc = mongo_collection('user_settings')->findOne(['userId' => $userId]);
+            if ($legacyDoc !== null) {
+                $userSettings = [
+                    'hijri_offset' => max(-2, min(2, (int) ($legacyDoc['hijri_offset'] ?? 0))),
+                    'prayer_method' => (int) ($legacyDoc['prayer_method'] ?? 20),
+                    'language' => (string) ($legacyDoc['language'] ?? 'id'),
+                    'notif_ibadah_harian' => (bool) ($legacyDoc['notif_ibadah_harian'] ?? true),
+                    'notif_ramadan' => (bool) ($legacyDoc['notif_ramadan'] ?? true),
+                    'notif_puasa_sunnah' => (bool) ($legacyDoc['notif_puasa_sunnah'] ?? true),
+                    'notif_siklus' => (bool) ($legacyDoc['notif_siklus'] ?? true),
+                ];
+
+                // Hanya tulis jika `settings` belum ada agar tidak menimpa data baru
+                $usersCol->updateOne(
+                    ['_id' => $userId, 'settings' => ['$exists' => false]],
+                    ['$set' => ['settings' => $userSettings, 'updated_at' => mongo_now()]]
+                );
+            }
+        }
+
+        if ($userSettings !== null) {
+            $prefs['hijri_offset'] = max(-2, min(2, (int) ($userSettings['hijri_offset'] ?? 0)));
+            $prefs['prayer_method'] = (int) ($userSettings['prayer_method'] ?? 20);
+            $prefs['language'] = (string) ($userSettings['language'] ?? 'id');
+            $prefs['notif_ibadah_harian'] = (bool) ($userSettings['notif_ibadah_harian'] ?? true);
+            $prefs['notif_ramadan'] = (bool) ($userSettings['notif_ramadan'] ?? true);
+            $prefs['notif_puasa_sunnah'] = (bool) ($userSettings['notif_puasa_sunnah'] ?? true);
+            $prefs['notif_siklus'] = (bool) ($userSettings['notif_siklus'] ?? true);
+        }
     }
 } catch (\Throwable $e) {
     error_log('Settings page DB error: ' . $e->getMessage());

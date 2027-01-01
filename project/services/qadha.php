@@ -13,10 +13,47 @@ require_once __DIR__ . '/cycle.php';
 
 const QADHA_SUMBER = ['Haid', 'Sakit', 'Musafir'];
 
+/**
+ * Migrasi aman satu kali dari `qadha_debts` dan `qadha_logs` ke collection `qadha`.
+ * Tidak menimpa data baru jika user sudah memiliki dokumen di `qadha`.
+ */
+function qadha_ensure_migrated(\MongoDB\BSON\ObjectId $userId): void
+{
+    static $done = [];
+    $key = (string) $userId;
+    if (isset($done[$key])) {
+        return;
+    }
+    $done[$key] = true;
+
+    $usersCol = mongo_collection('users');
+    if ($usersCol->countDocuments(['_id' => $userId, 'migrated_modules.qadha' => true], ['limit' => 1]) > 0) {
+        return;
+    }
+
+    $col = mongo_collection('qadha');
+    foreach (mongo_collection('qadha_debts')->find(['userId' => $userId], CYCLE_ARRAY_MAP) as $doc) {
+        $id = $doc['_id'];
+        unset($doc['_id']);
+        $doc['doc_type'] = 'debt';
+        $col->updateOne(['_id' => $id], ['$setOnInsert' => $doc], ['upsert' => true]);
+    }
+
+    foreach (mongo_collection('qadha_logs')->find(['userId' => $userId], CYCLE_ARRAY_MAP) as $doc) {
+        $id = $doc['_id'];
+        unset($doc['_id']);
+        $doc['doc_type'] = 'log';
+        $col->updateOne(['_id' => $id], ['$setOnInsert' => $doc], ['upsert' => true]);
+    }
+
+    $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.qadha' => true]]);
+}
+
 function qadha_debts(\MongoDB\BSON\ObjectId $userId): array
 {
-    return mongo_collection('qadha_debts')->find(
-        ['userId' => $userId, 'deleted_at' => null],
+    qadha_ensure_migrated($userId);
+    return mongo_collection('qadha')->find(
+        ['userId' => $userId, 'doc_type' => 'debt', 'deleted_at' => null],
         ['sort' => ['tanggal_acuan' => -1]] + CYCLE_ARRAY_MAP
     )->toArray();
 }
@@ -24,8 +61,9 @@ function qadha_debts(\MongoDB\BSON\ObjectId $userId): array
 /** Catatan qadha, terbaru lebih dulu */
 function qadha_logs(\MongoDB\BSON\ObjectId $userId): array
 {
-    return mongo_collection('qadha_logs')->find(
-        ['userId' => $userId, 'deleted_at' => null],
+    qadha_ensure_migrated($userId);
+    return mongo_collection('qadha')->find(
+        ['userId' => $userId, 'doc_type' => 'log', 'deleted_at' => null],
         ['sort' => ['tanggal' => -1]] + CYCLE_ARRAY_MAP
     )->toArray();
 }
