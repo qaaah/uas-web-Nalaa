@@ -36,7 +36,20 @@ foreach ($cycles as $c) {
 }
 $form = $edit ?? $diTanggal ?? $berlangsung;
 
-$log = mongo_collection('menstrual_wellness_logs')->findOne(['userId' => $userId, 'tanggal' => $tanggal], CYCLE_ARRAY_MAP) ?? [];
+$log = [];
+$wellnessHistory = [];
+$wellnessError = false;
+try {
+    $wellnessCol = mongo_collection('menstrual_wellness_logs');
+    $log = $wellnessCol->findOne(['userId' => $userId, 'tanggal' => $tanggal], CYCLE_ARRAY_MAP) ?? [];
+    $wellnessHistory = $wellnessCol->find(
+        ['userId' => $userId],
+        ['sort' => ['tanggal' => -1], 'limit' => 10] + CYCLE_ARRAY_MAP
+    )->toArray();
+} catch (\Throwable $e) {
+    error_log('Menstrual wellness: ' . $e->getMessage());
+    $wellnessError = true;
+}
 $tidur = (int) ($log['tidur_menit'] ?? 0);
 $air = (int) ($log['air_gelas'] ?? 0);
 
@@ -80,7 +93,9 @@ $ikon = static function (string $nama): string {
 
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
 };
-$css = ['style', 'components', 'animations', 'dashboard', 'ibadah', 'cycle'];
+$css = ['style', 'components', 'animations', 'dashboard', 'ibadah', 'menstrual'];
+
+$calendarUrl = app_url('pages/calendar.php?month=' . (int) $date->format('n') . '&year=' . (int) $date->format('Y'));
 
 $activeMenu = 'cycle';
 $pageTitle = 'Menstrual Cycle';
@@ -95,15 +110,7 @@ $pageTitle = 'Menstrual Cycle';
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <?php foreach ($css as $file): ?>
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/menstrual.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/menstrual.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/ibadah.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/ibadah.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/qadha.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/qadha.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/profile.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/profile.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/style.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
-  <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url("assets/css/{$file}.css")) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . "/assets/css/{$file}.css")) ?>">
   <?php endforeach; ?>
 </head>
 <body class="app-body">
@@ -123,23 +130,36 @@ $pageTitle = 'Menstrual Cycle';
         <div class="dash-grid">
           <!-- Kolom Kiri: kalender & riwayat -->
           <div class="dash-col-main">
-            <section class="dash-card">
-              <div class="ib-head">
+            <section class="dash-card cy-cal-card">
+              <div class="cy-cal-header">
                 <div>
-                  <h2 class="ib-title"><?= e($namaBulan[(int) $date->format('n')] . ' ' . $date->format('Y')) ?></h2>
-                  <div class="ib-sub">Kalender siklus<?= $labelHijri !== '' ? ' · ' . e($labelHijri) : '' ?></div>
-                  <div class="ib-sub"><i class="cy-dot"></i> Haid</div>
+                  <h2 class="cy-month-title"><?= e($namaBulan[(int) $date->format('n')] . ' ' . $date->format('Y')) ?></h2>
+                  <p class="cy-hijri-range">Kalender siklus<?= $labelHijri !== '' ? ' · ' . e($labelHijri) : '' ?></p>
                 </div>
-                <div class="ib-nav">
-                  <a class="ib-square" href="<?= e($link($awalBulan->modify('-1 month')->format('Y-m-d'))) ?>" aria-label="Bulan sebelumnya">&#8249;</a>
-                  <a class="ib-square" href="<?= e($link($awalBulan->modify('+1 month')->format('Y-m-d'))) ?>" aria-label="Bulan berikutnya">&#8250;</a>
+                <div class="cy-nav-controls">
+                  <a class="btn-app-secondary cy-btn-today" href="<?= e($link($todayYmd)) ?>">Hari ini</a>
+                  <a class="cy-nav-btn" href="<?= e($link($awalBulan->modify('-1 month')->format('Y-m-d'))) ?>" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                  </a>
+                  <a class="cy-nav-btn" href="<?= e($link($awalBulan->modify('+1 month')->format('Y-m-d'))) ?>" aria-label="Bulan berikutnya" title="Bulan berikutnya">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                  </a>
                 </div>
               </div>
 
-              <div class="cy-cal">
+              <div class="cy-cal-legend" aria-label="Legenda penanda kalender siklus">
+                <span class="cy-legend-item"><i class="cy-dot"></i>Haid</span>
+                <span class="cy-legend-item"><i class="cy-dot is-today-badge"></i>Hari ini</span>
+                <span class="cy-legend-item"><i class="cy-dot is-selected-ring"></i>Tanggal terpilih</span>
+              </div>
+
+              <div class="cy-weekdays" aria-hidden="true">
                 <?php foreach (['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as $nama): ?>
-                  <div class="cy-dow"><?= $nama ?></div>
+                  <span><?= $nama ?></span>
                 <?php endforeach; ?>
+              </div>
+
+              <div class="cy-cal" role="grid" aria-label="Kalender siklus <?= e($namaBulan[(int) $date->format('n')] . ' ' . $date->format('Y')) ?>">
                 <?php for ($d = $awalGrid; $d <= $akhirGrid; $d = $d->modify('+1 day')): ?>
                   <?php
                     $ymd = $d->format('Y-m-d');
@@ -148,9 +168,13 @@ $pageTitle = 'Menstrual Cycle';
                     $kelas = ($haid ? ' is-haid' : '') . ($ymd === $tanggal ? ' is-selected' : '') . ($ymd === $todayYmd ? ' is-today' : '') . ($d->format('n') !== $date->format('n') ? ' is-out' : '');
                   ?>
                   <a class="cy-day<?= $kelas ?>" href="<?= e($link($ymd)) ?>" aria-label="<?= e(format_tanggal_indonesia($ymd) . ($haid ? ', haid' : '')) ?>">
+                    <?php if ($h !== null): ?>
+                      <small class="cy-h-day"><?= (int) $h['hijri_day'] ?> H</small>
+                    <?php endif; ?>
                     <span class="cy-num"><?= e($d->format('j')) ?></span>
-                    <small><?= $h !== null ? (int) $h['hijri_day'] : '' ?></small>
-                    <?php if ($haid): ?><i class="cy-dot"></i><?php endif; ?>
+                    <span class="cy-day-bottom" aria-hidden="true">
+                      <?php if ($haid): ?><i class="cy-dot"></i><?php endif; ?>
+                    </span>
                   </a>
                 <?php endfor; ?>
               </div>
@@ -188,7 +212,10 @@ $pageTitle = 'Menstrual Cycle';
                       <button type="submit" class="cy-btn"><?= $ikon('tetes') ?> <?= $bisaSelesai ? 'Tandai selesai haid di tanggal ini' : 'Tandai mulai haid di tanggal ini' ?></button>
                     </form>
                   <?php endif; ?>
-                  <button type="button" class="btn-app-secondary" disabled title="Segera hadir">Lihat di Islamic Calendar</button>
+                  <a class="btn-app-secondary cy-cal-link" href="<?= e($calendarUrl) ?>">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9.5h18"/></svg>
+                    Lihat di Islamic Calendar
+                  </a>
                 </div>
               </div>
             </section>
@@ -298,9 +325,23 @@ $pageTitle = 'Menstrual Cycle';
               </form>
             </section>
 
-            <section class="dash-card">
-              <h3 class="dash-card-title">Wellness log</h3>
-              <div class="ib-sub"><?= e(format_tanggal_indonesia($tanggal)) ?></div>
+            <section class="dash-card" id="wellnessLog">
+              <div class="dash-card-head">
+                <div>
+                  <h3 class="dash-card-title">Wellness log</h3>
+                  <div class="ib-sub"><?= e(format_tanggal_indonesia($tanggal)) ?></div>
+                </div>
+                <?php if (!empty($log)): ?>
+                  <span class="chip chip-rose">Tersimpan</span>
+                <?php endif; ?>
+              </div>
+
+              <?php if ($wellnessError): ?>
+                <div class="form-alert is-visible form-alert-error" role="alert">
+                  Data Wellness Log belum dapat dimuat dari MongoDB. Pastikan layanan database aktif.
+                </div>
+              <?php endif; ?>
+
               <form method="post" action="<?= e(app_url('actions/menstrual.php')) ?>" class="cy-form">
                 <?= $hidden('wellness') ?>
                 <div class="cy-label">Suasana hati</div>
@@ -334,6 +375,50 @@ $pageTitle = 'Menstrual Cycle';
                 </label>
                 <button type="submit" class="btn-app-secondary btn-app-block" <?= $tanggal > $todayYmd ? 'disabled' : '' ?>>Simpan catatan</button>
               </form>
+
+              <div class="cy-well-history">
+                <div class="cy-label">Riwayat wellness log</div>
+                <?php if ($wellnessError): ?>
+                  <p class="ib-sub">Riwayat belum bisa ditampilkan karena terjadi kendala koneksi database.</p>
+                <?php elseif (empty($wellnessHistory)): ?>
+                  <div class="cy-well-empty">
+                    <p class="ib-sub">Belum ada catatan wellness log yang tersimpan. Pilih tanggal lalu simpan catatan harianmu di atas.</p>
+                  </div>
+                <?php else: ?>
+                  <div class="cy-well-list">
+                    <?php foreach ($wellnessHistory as $wl): ?>
+                      <?php
+                        $wlDate = (string) ($wl['tanggal'] ?? '');
+                        $wlMood = (string) ($wl['suasana_hati'] ?? '');
+                        $wlGejala = is_array($wl['gejala'] ?? null) ? $wl['gejala'] : [];
+                        $wlTidur = (int) ($wl['tidur_menit'] ?? 0);
+                        $wlAir = (int) ($wl['air_gelas'] ?? 0);
+                        $wlCatatan = trim((string) ($wl['catatan'] ?? ''));
+                      ?>
+                      <a class="cy-well-item<?= $wlDate === $tanggal ? ' is-current' : '' ?>" href="<?= e($link($wlDate, '#wellnessLog')) ?>">
+                        <div class="cy-well-top">
+                          <span class="ib-name"><?= e(format_tanggal_indonesia($wlDate)) ?></span>
+                          <?php if ($wlMood !== ''): ?>
+                            <span class="chip chip-rose"><?= e($wlMood) ?></span>
+                          <?php endif; ?>
+                        </div>
+                        <div class="cy-well-meta">
+                          <span>Tidur <?= intdiv($wlTidur, 60) ?>j <?= $wlTidur % 60 ?>m</span>
+                          <span>&middot;</span>
+                          <span>Air <?= $wlAir ?>/8 gelas</span>
+                          <?php if (!empty($wlGejala)): ?>
+                            <span>&middot;</span>
+                            <span><?= e(implode(', ', $wlGejala)) ?></span>
+                          <?php endif; ?>
+                        </div>
+                        <?php if ($wlCatatan !== ''): ?>
+                          <p class="cy-well-note"><?= e($wlCatatan) ?></p>
+                        <?php endif; ?>
+                      </a>
+                    <?php endforeach; ?>
+                  </div>
+                <?php endif; ?>
+              </div>
             </section>
           </div>
         </div>

@@ -361,6 +361,54 @@ $pageTitle = 'Ibadah Tracker';
   </div>
 
   <!-- Modal tambah / edit target -->
+  <?php
+    $ibKategoriMeta = [
+        'wajib' => [
+            'class' => 'is-blue',
+            'sub' => 'Shalat fardhu harian',
+            'icon' => '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>',
+        ],
+        'sunnah' => [
+            'class' => 'is-gold',
+            'sub' => 'Dhuha, Rawatib, Witir',
+            'icon' => '<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>',
+        ],
+        'tilawah' => [
+            'class' => 'is-gold',
+            'sub' => "Membaca Al-Qur'an",
+            'icon' => '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16H4.5A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/>',
+        ],
+        'dzikir' => [
+            'class' => 'is-sage',
+            'sub' => 'Dzikir pagi & petang',
+            'icon' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>',
+        ],
+        'puasa' => [
+            'class' => 'is-indigo',
+            'sub' => 'Senin/Kamis & Ayyamul Bidh',
+            'icon' => '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>',
+        ],
+        'lainnya' => [
+            'class' => 'is-neutral',
+            'sub' => 'Amalan kebaikan lainnya',
+            'icon' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+        ],
+    ];
+    $ibPeriodeMeta = [
+        'harian' => [
+            'label' => 'Harian',
+            'sub' => 'Dicentang setiap hari',
+            'class' => 'is-blue',
+            'icon' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>',
+        ],
+        'mingguan' => [
+            'label' => 'Mingguan',
+            'sub' => 'Target beberapa hari per minggu',
+            'class' => 'is-gold',
+            'icon' => '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9.5h18"/>',
+        ],
+    ];
+  ?>
   <dialog class="ib-modal" id="targetModal" data-batas="<?= e(json_encode(array_map(static fn (array $s): array => ['harian' => $s[2], 'mingguan' => $s[3], 'satuan' => $s[1]], IBADAH_SUMBER))) ?>">
     <form method="post" action="<?= e(app_url('actions/ibadah.php')) ?>">
       <?= $hidden('simpan_target') ?>
@@ -370,19 +418,58 @@ $pageTitle = 'Ibadah Tracker';
         <input class="form-control" type="text" name="nama_target" maxlength="60" required placeholder="Contoh: Tilawah harian">
       </label>
       <input type="hidden" name="sumber">
-      <label class="form-label" data-field-kategori>Jenis ibadah
-        <select class="form-control" name="kategori">
-          <?php foreach (IBADAH_KATEGORI as $kunci => $label): ?>
-            <option value="<?= e($kunci) ?>"><?= e($label) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <label class="form-label">Periode
-        <select class="form-control" name="periode">
-          <option value="harian">Harian</option>
-          <option value="mingguan">Mingguan</option>
-        </select>
-      </label>
+
+      <div class="ib-select-field" data-field-kategori>
+        <span class="form-label">Jenis ibadah</span>
+        <div class="ib-select" data-ib-select="kategori">
+          <input type="hidden" name="kategori" value="sunnah" data-ib-select-input>
+          <button type="button" class="ib-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih jenis ibadah">
+            <span class="ib-select-value" data-ib-select-value></span>
+            <svg class="ib-select-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul class="ib-select-menu" role="listbox" tabindex="-1">
+            <?php foreach (IBADAH_KATEGORI as $kunci => $label): ?>
+              <?php $km = $ibKategoriMeta[$kunci] ?? $ibKategoriMeta['lainnya']; ?>
+              <li class="ib-select-option<?= $kunci === 'sunnah' ? ' is-selected' : '' ?>" role="option" aria-selected="<?= $kunci === 'sunnah' ? 'true' : 'false' ?>" tabindex="-1" data-value="<?= e($kunci) ?>">
+                <span class="ib-opt-badge <?= e($km['class']) ?>" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><?= $km['icon'] ?></svg>
+                </span>
+                <span class="ib-opt-text">
+                  <span class="ib-opt-label"><?= e($label) ?></span>
+                  <span class="ib-opt-sub"><?= e($km['sub']) ?></span>
+                </span>
+                <svg class="ib-select-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ib-select-field">
+        <span class="form-label">Periode</span>
+        <div class="ib-select" data-ib-select="periode">
+          <input type="hidden" name="periode" value="harian" data-ib-select-input>
+          <button type="button" class="ib-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Pilih periode target">
+            <span class="ib-select-value" data-ib-select-value></span>
+            <svg class="ib-select-chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul class="ib-select-menu" role="listbox" tabindex="-1">
+            <?php foreach ($ibPeriodeMeta as $pVal => $pm): ?>
+              <li class="ib-select-option<?= $pVal === 'harian' ? ' is-selected' : '' ?>" role="option" aria-selected="<?= $pVal === 'harian' ? 'true' : 'false' ?>" tabindex="-1" data-value="<?= e($pVal) ?>">
+                <span class="ib-opt-badge <?= e($pm['class']) ?>" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><?= $pm['icon'] ?></svg>
+                </span>
+                <span class="ib-opt-text">
+                  <span class="ib-opt-label"><?= e($pm['label']) ?></span>
+                  <span class="ib-opt-sub"><?= e($pm['sub']) ?></span>
+                </span>
+                <svg class="ib-select-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      </div>
+
       <label class="form-label" data-field-jumlah><span data-label-jumlah>Jumlah target</span>
         <input class="form-control" type="number" name="jumlah" min="1" value="1" required>
       </label>
