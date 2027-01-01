@@ -17,7 +17,7 @@ $topbarAvatarUrl = current_user_avatar_url();
   <h1 class="topbar-title"><?= e($pageTitle) ?></h1>
 
   <div class="topbar-actions">
-    <div class="topbar-search">
+    <div class="topbar-search" data-topbar-search data-base-url="<?= e(app_url('')) ?>">
       <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"/>
         <path d="M21 21l-4.35-4.35"/>
@@ -25,17 +25,12 @@ $topbarAvatarUrl = current_user_avatar_url();
       <input
         type="search"
         class="topbar-search-input"
-        placeholder="Cari tanggal, event, catatan"
-        aria-label="Cari tanggal, event, atau catatan"
+        placeholder="Cari halaman atau modul..."
+        aria-label="Cari halaman atau modul"
+        autocomplete="off"
       >
+      <div class="topbar-search-results" data-topbar-results hidden></div>
     </div>
-
-    <button type="button" class="topbar-icon-btn" title="Notifikasi" aria-label="Notifikasi">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
-    </button>
 
     <a class="topbar-avatar" href="<?= e(app_url('pages/profile.php')) ?>" title="<?= e($topbarUser['name']) ?>" aria-label="Buka Profile">
       <?php if ($topbarAvatarUrl !== null): ?>

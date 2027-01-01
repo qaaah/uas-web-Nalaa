@@ -41,6 +41,10 @@ try {
         $account['name'] = (string) ($userDoc['name'] ?? $sessionUser['name']);
         $account['email'] = (string) ($userDoc['email'] ?? $sessionUser['email']);
         $account['kota'] = (string) ($userDoc['kota'] ?? '');
+
+        $foto = basename((string) ($userDoc['foto'] ?? ''));
+        $fotoPath = dirname(__DIR__) . '/assets/uploads/avatars/' . $foto;
+        $_SESSION['user_foto'] = ($foto !== '' && is_file($fotoPath)) ? $foto : '';
     }
 
     $prefDoc = mongo_collection('user_settings')->findOne(['userId' => $userId]);
@@ -142,8 +146,15 @@ $pageTitle = 'Settings';
               </div>
               <p class="set-card-sub">Kelola informasi dasar akun yang digunakan di seluruh aplikasi Nalaa.</p>
 
+              <?php $settingsAvatarUrl = current_user_avatar_url(); ?>
               <div class="set-account-head">
-                <div class="set-avatar"><?= e(get_initial($account['name'])) ?></div>
+                <div class="set-avatar">
+                  <?php if ($settingsAvatarUrl !== null): ?>
+                    <img src="<?= e($settingsAvatarUrl) ?>" alt="Foto profil <?= e($account['name']) ?>">
+                  <?php else: ?>
+                    <?= e(get_initial($account['name'])) ?>
+                  <?php endif; ?>
+                </div>
                 <div>
                   <div class="set-account-name"><?= e($account['name']) ?></div>
                   <div class="set-account-email"><?= e($account['email']) ?></div>

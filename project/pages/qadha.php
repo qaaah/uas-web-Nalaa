@@ -247,6 +247,7 @@ $pageTitle = 'Qadha Tracker';
                 <div class="ib-grow">
                   <strong><?= $ramadan['is_ramadan'] ? 'Sedang bulan Ramadan' : 'Ramadan ± ' . (int) $ramadan['days_until'] . ' hari lagi' ?></strong>
                   <p>Tanggal resmi mengikuti penetapan pemerintah.</p>
+                  <a href="<?= e(app_url('pages/ramadan.php')) ?>" class="btn-app-secondary" style="margin-top:10px;">Buka Ramadan Reminder</a>
                 </div>
               </section>
             <?php endif; ?>
