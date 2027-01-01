@@ -111,7 +111,7 @@ try {
         if ($error !== null) {
             set_flash('error', $error);
         } else {
-            cycle_sync_qadha($userId);
+            cycle_sync_qadha($userId, true);
             ibadah_hitung_ulang($userId);
             set_flash('success', $pesan);
         }

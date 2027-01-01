@@ -102,6 +102,48 @@ function current_user_avatar_url(): ?string
 }
 
 /**
+ * Mengambil preferensi Settings pengguna dari `users.settings` (di-cache per request)
+ */
+function current_user_settings(): array
+{
+    static $cache = [];
+    $defaults = [
+        'hijri_offset' => 0,
+        'prayer_method' => 20,
+        'language' => 'id',
+    ];
+
+    $userId = current_user_object_id();
+    if ($userId === null) {
+        return $defaults;
+    }
+
+    $key = (string) $userId;
+    if (array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+
+    try {
+        $doc = mongo_collection('users')->findOne(
+            ['_id' => $userId],
+            ['projection' => ['settings' => 1]]
+        );
+        $s = $doc['settings'] ?? null;
+        if ($s !== null) {
+            $defaults['hijri_offset'] = max(-2, min(2, (int) ($s['hijri_offset'] ?? 0)));
+            $method = (int) ($s['prayer_method'] ?? 20);
+            $defaults['prayer_method'] = in_array($method, [20, 3, 2], true) ? $method : 20;
+            $defaults['language'] = (string) ($s['language'] ?? 'id');
+        }
+    } catch (\Throwable $e) {
+        // Gunakan nilai default jika database bermasalah
+    }
+
+    $cache[$key] = $defaults;
+    return $cache[$key];
+}
+
+/**
  * Memaksa halaman privat hanya bisa diakses oleh pengguna yang sudah login
  */
 function require_login(): void

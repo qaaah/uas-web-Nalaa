@@ -49,23 +49,39 @@ function qadha_ensure_migrated(\MongoDB\BSON\ObjectId $userId): void
     $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.qadha' => true]]);
 }
 
-function qadha_debts(\MongoDB\BSON\ObjectId $userId): array
+function qadha_debts(\MongoDB\BSON\ObjectId $userId, bool $fresh = false): array
 {
+    static $cache = [];
+    $key = (string) $userId;
+    if (!$fresh && array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+
     qadha_ensure_migrated($userId);
-    return mongo_collection('qadha')->find(
+    $cache[$key] = mongo_collection('qadha')->find(
         ['userId' => $userId, 'doc_type' => 'debt', 'deleted_at' => null],
         ['sort' => ['tanggal_acuan' => -1]] + CYCLE_ARRAY_MAP
     )->toArray();
+
+    return $cache[$key];
 }
 
 /** Catatan qadha, terbaru lebih dulu */
-function qadha_logs(\MongoDB\BSON\ObjectId $userId): array
+function qadha_logs(\MongoDB\BSON\ObjectId $userId, bool $fresh = false): array
 {
+    static $cache = [];
+    $key = (string) $userId;
+    if (!$fresh && array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+
     qadha_ensure_migrated($userId);
-    return mongo_collection('qadha')->find(
+    $cache[$key] = mongo_collection('qadha')->find(
         ['userId' => $userId, 'doc_type' => 'log', 'deleted_at' => null],
         ['sort' => ['tanggal' => -1]] + CYCLE_ARRAY_MAP
     )->toArray();
+
+    return $cache[$key];
 }
 
 /** Total utang, yang sudah dibayar, dan sisanya, per sumber maupun keseluruhan */

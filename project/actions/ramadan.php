@@ -329,6 +329,7 @@ try {
                         'fasting_status' => $fastingStatus,
                         'completed_targets' => array_values(array_unique($completedTargets)),
                         'notes' => $notes,
+                        'deleted_at' => null,
                         'updated_at' => mongo_now(),
                     ],
                     '$setOnInsert' => [
@@ -348,13 +349,22 @@ try {
                 redirect_to('pages/ramadan.php');
             }
 
-            $result = $logsCol->deleteOne([
-                '_id' => $logId,
-                'userId' => $userId,
-                'doc_type' => 'log',
-            ]);
+            $result = $logsCol->updateOne(
+                [
+                    '_id' => $logId,
+                    'userId' => $userId,
+                    'doc_type' => 'log',
+                    '$or' => [['deleted_at' => null], ['deleted_at' => ['$exists' => false]]],
+                ],
+                [
+                    '$set' => [
+                        'deleted_at' => mongo_now(),
+                        'updated_at' => mongo_now(),
+                    ],
+                ]
+            );
 
-            if ($result->getDeletedCount() > 0) {
+            if ($result->getModifiedCount() > 0) {
                 set_flash('success', 'Catatan ibadah Ramadan berhasil dihapus.');
             } else {
                 set_flash('error', 'Catatan tidak ditemukan atau bukan milik akun Anda.');

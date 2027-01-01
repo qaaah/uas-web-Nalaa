@@ -86,14 +86,22 @@ function cycle_ensure_migrated(\MongoDB\BSON\ObjectId $userId): void
     $usersCol->updateOne(['_id' => $userId], ['$set' => ['migrated_modules.menstrual' => true]]);
 }
 
-/** Semua catatan haid milik pengguna, urut dari yang paling lama */
-function cycle_all(\MongoDB\BSON\ObjectId $userId): array
+/** Semua catatan haid milik pengguna, urut dari yang paling lama (di-cache per request) */
+function cycle_all(\MongoDB\BSON\ObjectId $userId, bool $fresh = false): array
 {
+    static $cache = [];
+    $key = (string) $userId;
+    if (!$fresh && array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+
     cycle_ensure_migrated($userId);
-    return mongo_collection('menstrual')->find(
+    $cache[$key] = mongo_collection('menstrual')->find(
         ['userId' => $userId, 'doc_type' => 'cycle', 'deleted_at' => null],
         ['sort' => ['tanggal_mulai' => 1]] + CYCLE_ARRAY_MAP
     )->toArray();
+
+    return $cache[$key];
 }
 
 /** Catatan haid yang mencakup tanggal tertentu */
@@ -187,8 +195,22 @@ function cycle_ramadan(array $c): array
  * Menyamakan utang qadha otomatis dengan catatan haid. Aman dipanggil berulang kali.
  * Tanggal yang data Hijriahnya tidak bisa dimuat dibiarkan apa adanya.
  */
-function cycle_sync_qadha(\MongoDB\BSON\ObjectId $userId): void
+function cycle_sync_qadha(\MongoDB\BSON\ObjectId $userId, bool $force = false): void
 {
+    static $syncedRequest = [];
+    $key = (string) $userId;
+    if (!$force && isset($syncedRequest[$key])) {
+        return;
+    }
+    $syncedRequest[$key] = true;
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        $lastSync = (int) ($_SESSION['qadha_synced_at'][$key] ?? 0);
+        if (!$force && (time() - $lastSync) < 600) {
+            return;
+        }
+    }
+
     if (function_exists('qadha_ensure_migrated')) {
         qadha_ensure_migrated($userId);
     }
@@ -196,7 +218,7 @@ function cycle_sync_qadha(\MongoDB\BSON\ObjectId $userId): void
     $filter = ['userId' => $userId, 'doc_type' => 'debt', 'sumber_pencatatan' => 'menstrual_ramadhan', 'deleted_at' => null];
     $hariHaid = [];
 
-    foreach (cycle_all($userId) as $c) {
+    foreach (cycle_all($userId, $force) as $c) {
         for ($d = cycle_date($c['tanggal_mulai']); $d->format('Y-m-d') <= cycle_end($c); $d = $d->modify('+1 day')) {
             $hariHaid[$d->format('Y-m-d')] = true;
         }
@@ -227,5 +249,9 @@ function cycle_sync_qadha(\MongoDB\BSON\ObjectId $userId): void
             'created_at' => mongo_now(),
             'updated_at' => mongo_now(),
         ]);
+    }
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        $_SESSION['qadha_synced_at'][$key] = time();
     }
 }

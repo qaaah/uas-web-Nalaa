@@ -93,7 +93,7 @@ $centang = static function (string $kunci, string $label, bool $aktif) use ($hid
 };
 
 $link = static fn (string $tgl, string $m): string => app_url('pages/ibadah.php') . '?tanggal=' . $tgl . '&riwayat=' . $m;
-$css = ['style', 'components', 'animations', 'dashboard', 'ibadah'];
+$css = ['style', 'components', 'animations', 'dashboard', 'notif', 'ibadah'];
 
 $activeMenu = 'ibadah';
 $pageTitle = 'Ibadah Tracker';

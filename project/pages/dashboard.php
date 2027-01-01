@@ -21,12 +21,15 @@ $flash = get_flash();
 $todayDate = aladhan_jakarta_now();
 $todayLabel = format_tanggal_indonesia($todayDate->format('Y-m-d'));
 
-// Ambil data kalender Hijriah dari Aladhan API (zona waktu Asia/Jakarta)
-$todayHijri = aladhan_get_today_hijri();
-$weekDays = aladhan_get_week_hijri();
-$upcomingEvents = aladhan_get_upcoming_events(3);
-$fastingReminders = aladhan_get_fasting_reminders(14, 3);
-$ramadanCountdown = aladhan_get_ramadan_countdown();
+$userSettings = current_user_settings();
+$hijriOffset = $userSettings['hijri_offset'];
+
+// Ambil data kalender Hijriah dari Aladhan API (zona waktu Asia/Jakarta + koreksi Settings)
+$todayHijri = aladhan_get_today_hijri($hijriOffset);
+$weekDays = aladhan_get_week_hijri($hijriOffset);
+$upcomingEvents = aladhan_get_upcoming_events(3, $hijriOffset);
+$fastingReminders = aladhan_get_fasting_reminders(14, 3, $hijriOffset);
+$ramadanCountdown = aladhan_get_ramadan_countdown($hijriOffset);
 
 // Ringkasan dari modul Ibadah Tracker (null jika database bermasalah)
 $ibadah = null;
@@ -85,6 +88,7 @@ $pageTitle = 'Dashboard';
   <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e(filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
 </head>
 <body class="app-body">
   <div class="app-shell">
