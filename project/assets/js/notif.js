@@ -19,7 +19,110 @@ document.addEventListener('DOMContentLoaded', () => {
     alert.replaceChildren(text, close);
     setTimeout(() => alert.remove(), LAMA_NOTIF_MS);
   });
+
+  initTopbarSearch();
 });
+
+function initTopbarSearch() {
+  const wrap = document.querySelector('[data-topbar-search]');
+  if (!wrap) return;
+
+  const input = wrap.querySelector('.topbar-search-input');
+  const results = wrap.querySelector('[data-topbar-results]');
+  const baseUrl = (wrap.dataset.baseUrl || '').replace(/\/$/, '');
+  if (!input || !results) return;
+
+  const pages = [
+    { title: 'Dashboard', desc: 'Ringkasan harian', path: 'pages/dashboard.php', keys: 'beranda home ringkasan' },
+    { title: 'Islamic Calendar', desc: 'Kalender Hijriah & sunnah', path: 'pages/calendar.php', keys: 'kalender hijriah puasa sunnah' },
+    { title: 'Ibadah Tracker', desc: 'Target & checklist ibadah', path: 'pages/ibadah.php', keys: 'shalat tilawah dzikir streak' },
+    { title: 'Menstrual Cycle', desc: 'Catatan haid & wellness', path: 'pages/menstrual.php', keys: 'haid siklus menstruasi wellness' },
+    { title: 'Qadha Tracker', desc: 'Utang & pelunasan puasa', path: 'pages/qadha.php', keys: 'utang puasa qadha' },
+    { title: 'Ramadan Reminder', desc: 'Countdown, sahur & buka', path: 'pages/ramadan.php', keys: 'ramadan ramadhan imsak sahur buka' },
+    { title: 'Profile', desc: 'Data diri & foto profil', path: 'pages/profile.php', keys: 'akun foto profil password' },
+    { title: 'Settings', desc: 'Preferensi & koreksi Hijriah', path: 'pages/settings.php', keys: 'pengaturan koreksi notifikasi' },
+  ];
+
+  let activeIndex = -1;
+
+  const closeResults = () => {
+    results.hidden = true;
+    results.innerHTML = '';
+    activeIndex = -1;
+  };
+
+  const render = (query) => {
+    const q = query.trim().toLowerCase();
+    if (q === '') {
+      closeResults();
+      return;
+    }
+
+    const matched = pages.filter((p) =>
+      p.title.toLowerCase().includes(q) ||
+      p.desc.toLowerCase().includes(q) ||
+      p.keys.includes(q)
+    );
+
+    results.innerHTML = '';
+    activeIndex = -1;
+
+    if (!matched.length) {
+      const empty = document.createElement('div');
+      empty.className = 'topbar-search-empty';
+      empty.textContent = 'Halaman tidak ditemukan.';
+      results.appendChild(empty);
+      results.hidden = false;
+      return;
+    }
+
+    matched.forEach((item) => {
+      const a = document.createElement('a');
+      a.className = 'topbar-search-item';
+      a.href = `${baseUrl}/${item.path}`;
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = item.title;
+      const descEl = document.createElement('small');
+      descEl.textContent = item.desc;
+      a.append(titleSpan, descEl);
+      results.appendChild(a);
+    });
+
+    results.hidden = false;
+  };
+
+  input.addEventListener('input', () => render(input.value));
+  input.addEventListener('focus', () => { if (input.value.trim() !== '') render(input.value); });
+
+  input.addEventListener('keydown', (e) => {
+    const items = Array.from(results.querySelectorAll('.topbar-search-item'));
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % items.length;
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = (activeIndex - 1 + items.length) % items.length;
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = items[activeIndex >= 0 ? activeIndex : 0];
+      if (target) window.location.href = target.href;
+      return;
+    } else if (e.key === 'Escape') {
+      closeResults();
+      return;
+    } else {
+      return;
+    }
+
+    items.forEach((el, idx) => el.classList.toggle('is-active', idx === activeIndex));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) closeResults();
+  });
+}
 
 // Fase capture: berjalan lebih dulu daripada popup bawaan di script halaman
 document.addEventListener('submit', (event) => {

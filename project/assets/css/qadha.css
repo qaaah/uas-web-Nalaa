@@ -18,7 +18,7 @@
 .qd-tabs button.is-active { background: var(--surface-white); color: var(--app-deep-blue); }
 [data-panel][hidden] { display: none; }
 
-.dash-card.qd-ramadan { background: var(--warm-beige); border: 1px solid var(--border-warm); color: var(--app-text-muted); }
+.dash-card.qd-ramadan { background: var(--surface-white); border: 1px solid var(--border-warm); color: var(--app-text-muted); }
 .dash-card.qd-ramadan .card-icon-badge { background: var(--blue-tint); color: var(--app-muted-blue); }
 .btn-app-primary:disabled, .btn-app-secondary:disabled { opacity: 0.55; cursor: default; }
 

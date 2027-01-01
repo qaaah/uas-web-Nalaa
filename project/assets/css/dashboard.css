@@ -307,6 +307,57 @@ body.app-body::before {
   color: var(--app-deep-blue);
 }
 
+.topbar-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--surface-white);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-control);
+  box-shadow: 0 12px 28px rgba(31, 53, 82, 0.12);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.topbar-search-results[hidden] {
+  display: none;
+}
+
+.topbar-search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--app-deep-blue);
+  transition: background-color var(--transition-fast);
+}
+
+.topbar-search-item:hover,
+.topbar-search-item.is-active {
+  background-color: var(--blue-tint);
+}
+
+.topbar-search-item small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+}
+
+.topbar-search-empty {
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
 .topbar-avatar {
   width: 40px;
   height: 40px;
@@ -549,18 +600,19 @@ body.app-body::before {
   width: 100%;
   padding: 0 18px;
   border-radius: var(--radius-control);
-  background-color: var(--dusty-rose);
+  background-color: #8b4c56;
   color: #ffffff;
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .btn-app-rose:hover {
-  opacity: 0.92;
+  background-color: #743e47;
+  color: #ffffff;
 }
 
 .btn-app-block {
