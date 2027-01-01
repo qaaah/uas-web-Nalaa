@@ -18,9 +18,13 @@ $today = aladhan_jakarta_now();
 $todayYmd = $today->format('Y-m-d');
 $todayLabel = format_tanggal_indonesia($todayYmd);
 
-// Ambil informasi tanggal Hijriah & countdown Ramadan dari Aladhan API
-$todayHijri = aladhan_get_today_hijri();
-$countdown = aladhan_get_ramadan_countdown();
+$userSettings = current_user_settings();
+$hijriOffset = $userSettings['hijri_offset'];
+$prayerMethod = $userSettings['prayer_method'];
+
+// Ambil informasi tanggal Hijriah & countdown Ramadan dari Aladhan API (dengan koreksi Settings)
+$todayHijri = aladhan_get_today_hijri($hijriOffset);
+$countdown = aladhan_get_ramadan_countdown($hijriOffset);
 $isRamadanNow = ($countdown !== null && !empty($countdown['is_ramadan']))
     || ($todayHijri !== null && $todayHijri['hijri_month'] === 9);
 
@@ -95,7 +99,12 @@ try {
     }
 
     $cursor = $ramadanCol->find(
-        ['userId' => $userId, 'doc_type' => 'log', 'ramadan_year' => $ramadanYear],
+        [
+            'userId' => $userId,
+            'doc_type' => 'log',
+            'ramadan_year' => $ramadanYear,
+            '$or' => [['deleted_at' => null], ['deleted_at' => ['$exists' => false]]],
+        ],
         ['sort' => ['day_number' => -1]]
     );
 
@@ -142,13 +151,14 @@ $ibadahProgressPercent = $ibadahDenominator > 0
     ? min(100, (int) round(($totalCompletedChecks / $ibadahDenominator) * 100))
     : 0;
 
-// Jadwal Imsak & Maghrib (Sahur & Buka) dari Aladhan API (method 20 = Kemenag RI)
+// Jadwal Imsak & Maghrib (Sahur & Buka) dari Aladhan API sesuai metode di Settings
 $prayerTimes = null;
 $sahurReminderTime = null;
 $bukaReminderTime = null;
 $timingsUrl = sprintf(
-    'https://api.aladhan.com/v1/timingsByCity?city=%s&country=Indonesia&method=20',
-    rawurlencode($plan['city'])
+    'https://api.aladhan.com/v1/timingsByCity?city=%s&country=Indonesia&method=%d',
+    rawurlencode($plan['city']),
+    $prayerMethod
 );
 $timingsData = aladhan_fetch_json($timingsUrl, 5);
 
@@ -234,6 +244,7 @@ $pageTitle = 'Ramadan Reminder';
   <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/ramadan.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/ramadan.css')) ?>">
 </head>
 <body class="app-body">

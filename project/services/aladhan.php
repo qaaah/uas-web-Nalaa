@@ -26,15 +26,50 @@ function aladhan_jakarta_now(): DateTimeImmutable
 }
 
 /**
- * Mengambil JSON dari endpoint Aladhan API dengan timeout dan penanganan error aman.
+ * Menentukan TTL cache persisten (detik) berdasarkan jenis endpoint Aladhan API.
+ */
+function aladhan_cache_ttl(string $url): int
+{
+    if (strpos($url, 'timingsByCity') !== false) {
+        return 21600; // 6 jam untuk jadwal shalat harian
+    }
+    return 604800; // 7 hari untuk kalender Hijriah (gToHCalendar / hToG)
+}
+
+/**
+ * Mengambil JSON dari endpoint Aladhan API dengan cache persisten, timeout, dan penanganan error aman.
  * Mengembalikan null jika request gagal atau respons tidak valid.
  */
-function aladhan_fetch_json(string $url, int $timeoutSeconds = 5): ?array
+function aladhan_fetch_json(string $url, int $timeoutSeconds = 4): ?array
 {
     static $urlCache = [];
 
     if (array_key_exists($url, $urlCache)) {
         return $urlCache[$url];
+    }
+
+    // 1. Cek cache persisten (file JSON di direktori temp sistem)
+    $cacheDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'nalaa_aladhan_cache';
+    $cacheFile = $cacheDir . DIRECTORY_SEPARATOR . md5($url) . '.json';
+    $ttl = aladhan_cache_ttl($url);
+
+    if (is_file($cacheFile)) {
+        $age = time() - (int) @filemtime($cacheFile);
+        $rawCached = @file_get_contents($cacheFile);
+        if (is_string($rawCached) && $rawCached !== '') {
+            $cached = json_decode($rawCached, true);
+            if (is_array($cached)) {
+                // Negative cache singkat (120 detik) jika API sebelumnya gagal/offline
+                if (!empty($cached['__error']) && $age < 120) {
+                    $urlCache[$url] = null;
+                    return null;
+                }
+                if (empty($cached['__error']) && isset($cached['data']) && $age < $ttl) {
+                    $urlCache[$url] = $cached['data'];
+                    return $urlCache[$url];
+                }
+            }
+        }
     }
 
     $rawBody = false;
@@ -44,7 +79,7 @@ function aladhan_fetch_json(string $url, int $timeoutSeconds = 5): ?array
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_CONNECTTIMEOUT => min(3, $timeoutSeconds),
+            CURLOPT_CONNECTTIMEOUT => min(2, $timeoutSeconds),
             CURLOPT_TIMEOUT => $timeoutSeconds,
             CURLOPT_HTTPHEADER => ['Accept: application/json'],
             CURLOPT_USERAGENT => 'Nalaa-Islamic-Planner/1.0',
@@ -77,17 +112,24 @@ function aladhan_fetch_json(string $url, int $timeoutSeconds = 5): ?array
         }
     }
 
+    if (!is_dir($cacheDir)) {
+        @mkdir($cacheDir, 0755, true);
+    }
+
     if (!is_string($rawBody) || $rawBody === '') {
+        @file_put_contents($cacheFile, json_encode(['__error' => true]), LOCK_EX);
         $urlCache[$url] = null;
         return null;
     }
 
     $decoded = json_decode($rawBody, true);
     if (!is_array($decoded) || !isset($decoded['code']) || (int) $decoded['code'] !== 200 || !isset($decoded['data'])) {
+        @file_put_contents($cacheFile, json_encode(['__error' => true]), LOCK_EX);
         $urlCache[$url] = null;
         return null;
     }
 
+    @file_put_contents($cacheFile, json_encode(['data' => $decoded['data']], JSON_UNESCAPED_UNICODE), LOCK_EX);
     $urlCache[$url] = $decoded['data'];
     return $urlCache[$url];
 }

@@ -132,6 +132,7 @@ $pageTitle = 'Settings';
   <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/settings.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/settings.css')) ?>">
 </head>
 <body class="app-body">

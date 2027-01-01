@@ -55,7 +55,7 @@ $sistem = $cocok(['Android' => 'Android', 'iPhone' => 'iPhone', 'iPad' => 'iPad'
 $hidden = static function (string $action): string {
     return csrf_field() . '<input type="hidden" name="action" value="' . e($action) . '">';
 };
-$css = ['style', 'components', 'animations', 'dashboard', 'ibadah', 'profile'];
+$css = ['style', 'components', 'animations', 'dashboard', 'notif', 'ibadah', 'profile'];
 
 $activeMenu = 'profile';
 $pageTitle = 'Profile';

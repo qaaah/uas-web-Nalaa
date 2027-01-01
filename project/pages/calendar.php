@@ -46,17 +46,18 @@ $namaBulanMasehi = [
 ];
 $monthTitle = ($namaBulanMasehi[$month] ?? $firstDayOfMonth->format('F')) . ' ' . $year;
 
-// Ambil data kalender Hijriah bulanan dari Aladhan API
+$userSettings = current_user_settings();
+$hijriOffset = $userSettings['hijri_offset'];
+
+// Ambil data kalender Hijriah bulanan dari Aladhan API (dengan koreksi Settings)
 $monthMap = aladhan_get_month_calendar($month, $year);
 $apiAvailable = is_array($monthMap) && !empty($monthMap);
 
 // Susun rentang bulan Hijriah (contoh: Rajab – Sya'ban 1448 H)
 $hijriRangeLabel = '';
 if ($apiAvailable) {
-    $firstKey = $firstDayOfMonth->format('Y-m-d');
-    $lastKey = $firstDayOfMonth->modify('last day of this month')->format('Y-m-d');
-    $firstHijri = $monthMap[$firstKey] ?? reset($monthMap);
-    $lastHijri = $monthMap[$lastKey] ?? end($monthMap);
+    $firstHijri = aladhan_get_date_hijri($firstDayOfMonth, $hijriOffset);
+    $lastHijri = aladhan_get_date_hijri($firstDayOfMonth->modify('last day of this month'), $hijriOffset);
 
     if ($firstHijri && $lastHijri) {
         if ($firstHijri['hijri_month'] === $lastHijri['hijri_month'] && $firstHijri['hijri_year'] === $lastHijri['hijri_year']) {
@@ -75,8 +76,8 @@ $defaultSelectedYmd = ($month === (int) $today->format('n') && $year === (int) $
     ? $todayYmd
     : $firstDayOfMonth->format('Y-m-d');
 
-// Ambil event Islami mendatang (dari service yang sudah ada)
-$upcomingEvents = aladhan_get_upcoming_events(4);
+// Ambil event Islami mendatang (dari service yang sudah ada + koreksi Settings)
+$upcomingEvents = aladhan_get_upcoming_events(4, $hijriOffset);
 
 // Data hari untuk panel detail awal
 $selectedDayData = null;
@@ -84,7 +85,8 @@ $calendarCells = [];
 
 for ($dayNum = 1; $dayNum <= $daysInMonth; $dayNum++) {
     $ymd = sprintf('%04d-%02d-%02d', $year, $month, $dayNum);
-    $hijriInfo = $apiAvailable ? ($monthMap[$ymd] ?? null) : null;
+    $dayDt = new DateTimeImmutable($ymd, $tz);
+    $hijriInfo = $apiAvailable ? aladhan_get_date_hijri($dayDt, $hijriOffset) : null;
 
     $fasting = [];
     $majorEvent = null;
@@ -159,6 +161,7 @@ $pageTitle = 'Islamic Calendar';
   <link rel="stylesheet" href="<?= e(app_url('assets/css/components.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/components.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/animations.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/animations.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/dashboard.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/dashboard.css')) ?>">
+  <link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
   <link rel="stylesheet" href="<?= e(app_url('assets/css/calendar.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/calendar.css')) ?>">
 </head>
 <body class="app-body">

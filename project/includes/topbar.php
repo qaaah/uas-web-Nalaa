@@ -10,8 +10,7 @@ $topbarUser = current_user();
 $topbarInitial = get_initial($topbarUser['name']);
 $topbarAvatarUrl = current_user_avatar_url();
 ?>
-<!-- Notifikasi melayang & dialog konfirmasi, dipakai semua halaman aplikasi -->
-<link rel="stylesheet" href="<?= e(app_url('assets/css/notif.css')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/css/notif.css')) ?>">
+<!-- Script notifikasi melayang & pencarian topbar, dipakai semua halaman aplikasi -->
 <script src="<?= e(app_url('assets/js/notif.js')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/js/notif.js')) ?>" defer></script>
 <header class="app-topbar">
   <h1 class="topbar-title"><?= e($pageTitle) ?></h1>

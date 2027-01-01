@@ -94,7 +94,7 @@ $ikon = static function (string $nama): string {
 
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
 };
-$css = ['style', 'components', 'animations', 'dashboard', 'ibadah', 'menstrual'];
+$css = ['style', 'components', 'animations', 'dashboard', 'notif', 'ibadah', 'menstrual'];
 
 $calendarUrl = app_url('pages/calendar.php?month=' . (int) $date->format('n') . '&year=' . (int) $date->format('Y'));
 

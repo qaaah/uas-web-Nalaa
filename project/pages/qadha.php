@@ -40,7 +40,7 @@ $warnaChip = ['Haid' => 'chip-rose', 'Sakit' => 'chip-blue', 'Musafir' => 'chip-
 $hidden = static function (string $action): string {
     return csrf_field() . '<input type="hidden" name="action" value="' . e($action) . '">';
 };
-$css = ['style', 'components', 'animations', 'dashboard', 'ibadah', 'cycle', 'qadha'];
+$css = ['style', 'components', 'animations', 'dashboard', 'notif', 'ibadah', 'cycle', 'qadha'];
 
 $activeMenu = 'qadha';
 $pageTitle = 'Qadha Tracker';
