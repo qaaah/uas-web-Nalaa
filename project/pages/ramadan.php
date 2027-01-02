@@ -114,9 +114,9 @@ try {
             'day_number' => (int) ($doc['day_number'] ?? 0),
             'date' => (string) ($doc['date'] ?? ''),
             'fasting_status' => (string) ($doc['fasting_status'] ?? 'puasa'),
-            'completed_targets' => is_array($doc['completed_targets'] ?? null)
-                ? array_values((array) $doc['completed_targets'])
-                : [],
+            'completed_targets' => array_values(
+                (array) ($doc['completed_targets'] ?? [])
+            ),
             'notes' => (string) ($doc['notes'] ?? ''),
         ];
     }
@@ -236,6 +236,8 @@ $pageTitle = 'Ramadan Reminder';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="<?= e(app_url('assets/images/nalaa-logo.png')) ?>?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="<?= e(app_url('assets/images/nalaa-logo.png')) ?>?v=1">
   <title>Ramadan Reminder — Nalaa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -358,7 +360,7 @@ $pageTitle = 'Ramadan Reminder';
                             <div class="ram-target-cat"><?= e($tCat) ?></div>
                           </div>
                         </div>
-                        <form action="<?= e(app_url('actions/ramadan.php')) ?>" method="POST" onsubmit="return confirm('Hapus target ini?');">
+                        <form action="<?= e(app_url('actions/ramadan.php')) ?>" method="POST" data-confirm="Hapus target ini?">
                           <?= csrf_field() ?>
                           <input type="hidden" name="action" value="delete_target">
                           <input type="hidden" name="ramadan_year" value="<?= e((string) $ramadanYear) ?>">
@@ -734,7 +736,7 @@ $pageTitle = 'Ramadan Reminder';
                       </td>
                       <td><?= $log['notes'] !== '' ? e($log['notes']) : '<span class="text-caption">&mdash;</span>' ?></td>
                       <td>
-                        <form action="<?= e(app_url('actions/ramadan.php')) ?>" method="POST" onsubmit="return confirm('Hapus catatan hari ke-<?= e((string) $log['day_number']) ?>?');">
+                        <form action="<?= e(app_url('actions/ramadan.php')) ?>" method="POST" data-confirm="Hapus catatan hari ke-<?= e((string) $log['day_number']) ?>?">
                           <?= csrf_field() ?>
                           <input type="hidden" name="action" value="delete_daily_log">
                           <input type="hidden" name="ramadan_year" value="<?= e((string) $ramadanYear) ?>">
@@ -765,6 +767,9 @@ $pageTitle = 'Ramadan Reminder';
   </div>
 
   <script src="<?= e(app_url('assets/js/app.js')) ?>" defer></script>
+  <script>
+  window.ramadanLogs = <?= json_encode($logsByDay, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  </script>
   <script src="<?= e(app_url('assets/js/ramadan.js')) ?>?v=<?= e((string) filemtime(dirname(__DIR__) . '/assets/js/ramadan.js')) ?>" defer></script>
 </body>
 </html>

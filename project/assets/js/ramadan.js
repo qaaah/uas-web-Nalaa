@@ -213,22 +213,72 @@ function initJuzSelector() {
 function initDayPillPicker() {
   const pills = document.querySelectorAll('.ram-day-pill[data-day]');
   const dayInput = document.getElementById('ramDayNumber');
+  const dateInput = document.getElementById('ramLogDate');
+  const notesInput = document.getElementById('ramNotes');
   const checklistCard = document.getElementById('ramChecklistCard');
+  const fastingPills = document.querySelectorAll('.ram-status-pill');
+  const targetInputs = document.querySelectorAll('.ram-check-input');
 
   if (!pills.length || !dayInput) return;
+
+  const loadDay = (day) => {
+    const logs = window.ramadanLogs || {};
+    const log = logs[day] || null;
+
+    dayInput.value = day;
+
+    // Status puasa
+    const fastingStatus = log ? log.fasting_status : 'puasa';
+    document
+      .querySelectorAll('input[name="fasting_status"]')
+      .forEach((input) => {
+        input.checked = input.value === fastingStatus;
+      });
+
+    fastingPills.forEach((pill) => {
+      const input = pill.querySelector('input[name="fasting_status"]');
+      pill.classList.toggle('is-active', Boolean(input && input.checked));
+    });
+
+    // Checkbox target ibadah
+    const completedTargets = log ? log.completed_targets : [];
+    targetInputs.forEach((input) => {
+      input.checked = completedTargets.includes(input.value);
+      const card = input.closest('.ram-check-card');
+      if (card) {
+        card.classList.toggle('is-checked', input.checked);
+      }
+    });
+
+    // Tanggal dan catatan
+    if (dateInput) {
+      dateInput.value = log && log.date ? log.date : dateInput.value;
+    }
+
+    if (notesInput) {
+      notesInput.value = log ? log.notes || '' : '';
+    }
+  };
 
   pills.forEach((pill) => {
     pill.addEventListener('click', () => {
       const day = pill.getAttribute('data-day');
       if (!day) return;
 
-      dayInput.value = day;
+      loadDay(day);
+
       if (checklistCard) {
-        checklistCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        checklistCard.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
       }
+
       dayInput.focus();
     });
   });
+
+  loadDay(dayInput.value);
 }
 
 /**

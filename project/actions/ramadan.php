@@ -264,11 +264,33 @@ try {
             ));
 
             $plansCol->updateOne(
-                ['userId' => $userId, 'doc_type' => 'plan', 'ramadan_year' => $ramadanYear],
+                [
+                    'userId' => $userId,
+                    'doc_type' => 'plan',
+                    'ramadan_year' => $ramadanYear,
+                ],
                 [
                     '$set' => [
                         'targets' => $filtered,
                         'updated_at' => mongo_now(),
+                    ],
+                ]
+            );
+
+            // Hapus target juga dari checklist hari-hari sebelumnya
+            $logsCol->updateMany(
+                [
+                    'userId' => $userId,
+                    'doc_type' => 'log',
+                    'ramadan_year' => $ramadanYear,
+                    '$or' => [
+                        ['deleted_at' => null],
+                        ['deleted_at' => ['$exists' => false]],
+                    ],
+                ],
+                [
+                    '$pull' => [
+                        'completed_targets' => $targetId,
                     ],
                 ]
             );
